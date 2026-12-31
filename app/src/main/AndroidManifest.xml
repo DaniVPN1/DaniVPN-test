@@ -199,6 +199,12 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.ZedSecure" />
+        <activity
+            android:name=".CrashReportActivity"
+            android:exported="false"
+            android:process=":crash"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 
 </manifest>

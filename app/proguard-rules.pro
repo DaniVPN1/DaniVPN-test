@@ -61,3 +61,17 @@
 -keep class com.google.zxing.PlanarYUVLuminanceSource { *; }
 -keep class com.google.zxing.RGBLuminanceSource { *; }
 -keep class com.google.zxing.common.HybridBinarizer { *; }
+
+# --- Dani VPN: WorkManager / Room (v1.0.0-test crashed at launch: R8 stripped
+# androidx.work.impl.WorkDatabase_Impl.<init>(), which Room instantiates by reflection
+# from androidx.startup's WorkManagerInitializer -> NoSuchMethodException).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.work.impl.** extends androidx.room.RoomDatabase { *; }
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.startup.Initializer { public <init>(); }
+-keep class dev.cluvex.zedsecure.core.DaniExpiryWorker { *; }
+# Crash reporter (plain views, launched by name from the crash handler).
+-keep class dev.cluvex.zedsecure.CrashReportActivity { *; }

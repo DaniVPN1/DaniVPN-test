@@ -29,7 +29,7 @@ class AppContainer(context: Context) {
 
     init {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
-        dev.cluvex.zedsecure.brand.DaniAnnouncements.store = AndroidKeyValueStore(context, "dani_brand")
+        runCatching { dev.cluvex.zedsecure.brand.DaniAnnouncements.store = AndroidKeyValueStore(context, "dani_brand") }
         dev.cluvex.zedsecure.core.SshHostKeys.attach(AndroidKeyValueStore(context, "zed_ssh_keys"))
 
         AppInfo.versionName = BuildConfig.VERSION_NAME
@@ -119,10 +119,16 @@ class AppContainer(context: Context) {
         // Dani VPN: the operator's locked "Dani VPN" group (bundled + BrandConfig subscriptions).
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
+                val builtin = try {
+                    dev.cluvex.zedsecure.core.BuiltinAssets.load(context)
+                } catch (t: Throwable) {
+                    android.util.Log.w("DaniVPN", "built-in servers unavailable", t)
+                    null
+                } ?: return@runCatching
                 dev.cluvex.zedsecure.brand.BuiltinServers.sync(
                     repository = configRepository,
                     store = AndroidKeyValueStore(context, "dani_brand"),
-                    assets = dev.cluvex.zedsecure.core.BuiltinAssets.load(context),
+                    assets = builtin,
                     delayUrl = settingsRepository.settings.value.delayTestUrl,
                 )
             }

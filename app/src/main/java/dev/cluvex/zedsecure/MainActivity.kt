@@ -316,12 +316,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (CrashGuard.pending(this) != null) {
+            // The previous run crashed: show the saved report (copy/share) instead of the app.
+            startActivity(Intent(this, CrashReportActivity::class.java))
+            finish()
+            return
+        }
         dev.cluvex.zedsecure.core.Ikev2CertBridgeAndroid.install(this)
         dev.cluvex.zedsecure.core.CertImportAndroid.installer = ::installCredential
         dev.cluvex.zedsecure.core.CertImportAndroid.install()
         maybeRequestNotificationPermission()
-        dev.cluvex.zedsecure.core.DaniExpiryWorker.schedule(applicationContext)
-        handleRenewRequest(intent)
+        runCatching { dev.cluvex.zedsecure.core.DaniExpiryWorker.schedule(applicationContext) }
+        runCatching { handleRenewRequest(intent) }
 
         if (savedInstanceState == null) {
             if (!handleDeepLink(intent)) handleIncomingZsx(intent)

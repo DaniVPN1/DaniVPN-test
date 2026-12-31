@@ -17,21 +17,25 @@ class ZedSecureApp : Application(), SingletonImageLoader.Factory {
         private set
 
     override fun attachBaseContext(base: Context) {
-        super.attachBaseContext(LocaleManager.wrap(base, SettingsRepository.readLanguageTag(base)))
+        CrashGuard.install(base)
+        super.attachBaseContext(
+            runCatching { LocaleManager.wrap(base, SettingsRepository.readLanguageTag(base)) }.getOrDefault(base),
+        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        LocaleManager.reassert(SettingsRepository.readLanguageTag(this))
+        runCatching { LocaleManager.reassert(SettingsRepository.readLanguageTag(this)) }
     }
 
     override fun onCreate() {
         super.onCreate()
+        if (CrashGuard.isCrashProcess(this)) return
         dev.cluvex.zedsecure.core.PlatformHttpGuard.install()
 
         container = AppContainer(this)
 
-        XrayController.warmUp(this)
+        runCatching { XrayController.warmUp(this) }
         runCatching {
             getSystemService(android.app.NotificationManager::class.java)
                 ?.cancel(dev.cluvex.zedsecure.core.VpnNotifications.NOTIFICATION_ID)

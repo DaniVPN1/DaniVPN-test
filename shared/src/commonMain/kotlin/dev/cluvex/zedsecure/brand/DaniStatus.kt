@@ -157,7 +157,7 @@ fun DaniSubscriptionLine(modifier: Modifier = Modifier) {
         seenRequests = renewRequests
         sheet = true
     }
-    val status = remember(subs, activeId) { SubStatus.pick(repository) }
+    val status = remember(subs, activeId) { runCatching { SubStatus.pick(repository) }.getOrNull() }
 
     AnimatedVisibility(visible = status != null, enter = fadeIn(), exit = fadeOut(), modifier = modifier) {
         val s = status ?: return@AnimatedVisibility

@@ -57,12 +57,12 @@ object DaniAnnouncements {
         if (result != null) fetched = true
         val a = result ?: return null
         if (!a.enabled || a.id.isBlank() || (a.title.isBlank() && a.message.isBlank())) return null
-        if (store?.getString(KEY_SEEN) == a.id) return null
+        if (runCatching { store?.getString(KEY_SEEN) }.getOrNull() == a.id) return null
         return a
     }
 
     fun dismiss(a: DaniAnnouncement) {
-        store?.putString(KEY_SEEN, a.id)
+        runCatching { store?.putString(KEY_SEEN, a.id) }
     }
 }
 
@@ -71,7 +71,7 @@ object DaniAnnouncements {
 fun DaniAnnouncementHost(trigger: Any? = null) {
     var shown by remember { mutableStateOf<DaniAnnouncement?>(null) }
     LaunchedEffect(trigger) {
-        if (shown == null) DaniAnnouncements.fetch()?.let { shown = it }
+        if (shown == null) runCatching { DaniAnnouncements.fetch() }.getOrNull()?.let { shown = it }
     }
     val a = shown ?: return
     val platform = LocalPlatform.current
