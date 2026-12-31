@@ -31,6 +31,8 @@ fetch_geo() {
   [ -n "${tag:-}" ] || { echo "geo is not in tools/cores.txt" >&2; exit 1; }
   dir="$CACHE/$repo/$tag"
   base="https://github.com/$repo/releases/download/$tag"
+  # Iran-v2ray-rules prunes old releases, so "latest" follows the newest one.
+  [ "$tag" = latest ] && base="https://github.com/$repo/releases/latest/download"
   mkdir -p "$dir"
   [ -s "$dir/$asset.sha256sum" ] || curl -fsSL --retry 3 -o "$dir/$asset.sha256sum" "$base/$asset.sha256sum"
   want=$(awk '{ print $1; exit }' "$dir/$asset.sha256sum")

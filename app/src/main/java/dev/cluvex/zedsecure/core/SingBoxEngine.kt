@@ -295,7 +295,7 @@ class SingBoxEngine(
     private fun openTunInterface(options: TunOptions): Int {
         if (VpnService.prepare(service) != null) throw IOException("the VPN permission was revoked")
         val builder = service.Builder()
-            .setSession(session.ifBlank { "ZedSecure" })
+            .setSession(session.ifBlank { "Dani VPN" })
             .setMtu(options.mtu)
 
         options.inet4Address.forEach { builder.addAddress(it.address(), it.prefix()) }
@@ -529,7 +529,7 @@ class SingBoxEngine(
 
                 fixAndroidStack = true
                 logMaxLines = 3000L
-                crashReportSource = "zedsecure"
+                crashReportSource = "danivpn"
                 appVersion = AppInfo.versionName
             })
         }

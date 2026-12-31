@@ -65,6 +65,8 @@
                 <data android:pathPattern=".*\\.zsx" />
                 <data android:pathPattern=".*\\..*\\.zsx" />
                 <data android:pathPattern=".*\\..*\\..*\\.zsx" />
+                <data android:pathPattern=".*\\.dvx" />
+                <data android:pathPattern=".*\\..*\\.dvx" />
             </intent-filter>
             <intent-filter android:label="@string/vault_import">
                 <action android:name="android.intent.action.SEND" />
@@ -76,6 +78,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="danivpn" />
                 <data android:scheme="zedsecure" />
                 <data android:scheme="v2rayng" />
                 <data android:scheme="hiddify" />

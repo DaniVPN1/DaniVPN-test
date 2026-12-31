@@ -108,11 +108,11 @@
 
     <string name="vault_title">گاوصندوق</string>
     <string name="vault_intro_title">کانفیگ‌های قفل‌شده</string>
-    <string name="vault_intro_body">یک سرور را به‌صورت فایل رمزنگاری‌شده‌ی ‎.zsx‎ به اشتراک بگذارید. گیرنده می‌تواند وصل شود اما نمی‌تواند کانفیگ را بخواند یا ویرایش کند.</string>
+    <string name="vault_intro_body">یک سرور را به‌صورت فایل رمزنگاری‌شده‌ی ‎.dvx‎ به اشتراک بگذارید. گیرنده می‌تواند وصل شود اما نمی‌تواند کانفیگ را بخواند یا ویرایش کند.</string>
     <string name="vault_create">ساخت کانفیگ قفل‌شده</string>
-    <string name="vault_import">وارد کردن فایل ‎.zsx‎</string>
+    <string name="vault_import">وارد کردن فایل ‎.dvx‎</string>
     <string name="vault_empty_title">گاوصندوق شما خالی است</string>
-    <string name="vault_empty_body">یک کانفیگ قفل‌شده برای اشتراک خصوصی بسازید، یا یک ‎.zsx‎ که برایتان فرستاده شده وارد کنید.</string>
+    <string name="vault_empty_body">یک کانفیگ قفل‌شده برای اشتراک خصوصی بسازید، یا یک ‎.dvx‎ که برایتان فرستاده شده وارد کنید.</string>
 
     <string name="settings_title">تنظیمات</string>
     <string name="settings_appearance">ظاهر</string>
@@ -226,10 +226,10 @@
     <string name="zsx_expired">این کانفیگ قفل‌شده منقضی شده است</string>
     <string name="zsx_wrong_password">رمز نادرست است</string>
     <string name="zsx_imported">کانفیگ قفل‌شده وارد شد</string>
-    <string name="zsx_invalid">فایل ‎.zsx‎ معتبر نیست</string>
-    <string name="zsx_legacy">این کانفیگ قفل‌شده با نسخهٔ قدیمی‌تر ZedSecure ساخته شده است. از فرستنده بخواهید نسخهٔ تازه‌ای بفرستد.</string>
+    <string name="zsx_invalid">فایل ‎.dvx‎ معتبر نیست</string>
+    <string name="zsx_legacy">این کانفیگ قفل‌شده با نسخهٔ قدیمی‌تر Dani VPN ساخته شده است. از فرستنده بخواهید نسخهٔ تازه‌ای بفرستد.</string>
 
-    <string name="cd_app_logo">نشان زدسکیور</string>
+    <string name="cd_app_logo">نشان Dani VPN</string>
     <string name="cd_connection_status">وضعیت اتصال</string>
     <string name="cd_settings">باز کردن تنظیمات</string>
 
@@ -602,7 +602,7 @@
     <string name="notif_chip_on">روشن</string>
     <string name="notif_chip_off">خاموش</string>
     <string name="notif_title_disconnected">تونل متوقف شد</string>
-    <string name="notif_kill_switch_body">تونل قطع شد. کلید محافظ جلوی ترافیک را گرفته و ZedSecure به محض برگشتن شبکه دوباره وصل می‌شود.</string>
+    <string name="notif_kill_switch_body">تونل قطع شد. کلید محافظ جلوی ترافیک را گرفته و Dani VPN به محض برگشتن شبکه دوباره وصل می‌شود.</string>
     <string name="widget_description">اتصال یا قطع، همراه با وضعیت و سرعت زنده.</string>
     <string name="widget_no_server">سروری انتخاب نشده</string>
     <string name="chain_member_missing">اعضای گم‌شدهٔ زنجیره: %1$s</string>
@@ -653,7 +653,7 @@
     <string name="snispoof_no_ack">سرور لبه بستهٔ جعلی را تأیید نکرد و همهٔ اتصال‌ها ریست شدند. این شبکه یا این IP تمیز اجازهٔ این روش را نمی‌دهد. یک IP تمیز دیگر را امتحان کن.</string>
     <string name="qr_scan_hint">دوربین را روی کد QR بگیرید</string>
     <string name="qr_scan_chunk_progress">بخش %1$d از %2$d. برای بقیه ثابت نگه دارید.</string>
-    <string name="tile_label">زدسکیور</string>
+    <string name="tile_label">Dani VPN</string>
     <string name="switch_server_timeout">تعویض سرور انجام نشد. اتصال قبلی قطع نشد.</string>
     <string name="engine_failed_with_reason">%1$s: %2$s</string>
     <string name="engine_failed_ssh">اتصال SSH ناموفق بود</string>
@@ -669,8 +669,8 @@
     <string name="engine_invalid_config_dnstunnel">پیکربندی تونل DNS نامعتبر است</string>
     <string name="engine_invalid_config_masterdns">پیکربندی MasterDNS نامعتبر است</string>
     <string name="engine_invalid_config_openconnect">پیکربندی OpenConnect نامعتبر است</string>
-    <string name="deeplink_open_label">وارد کردن در ZedSecure</string>
-    <string name="engine_ikev2_needs_app">پروفایل IKEv2 را VPN همیشه‌روشن نمی‌تواند راه بیندازد. برای اتصال، ZedSecure را باز کنید.</string>
+    <string name="deeplink_open_label">وارد کردن در Dani VPN</string>
+    <string name="engine_ikev2_needs_app">پروفایل IKEv2 را VPN همیشه‌روشن نمی‌تواند راه بیندازد. برای اتصال، Dani VPN را باز کنید.</string>
     <string name="auto_notif_remark">خودکار · %1$s</string>
     <string name="auto_no_members">هیچ سروری در این گروه برای حالت خودکار قابل استفاده نیست</string>
     <string name="auto_all_excluded">همهٔ سرورهای این گروه در کشورهایی هستند که از حالت خودکار کنار گذاشته‌اید. خودتان سروری انتخاب کنید یا فهرست کشورهای کنارگذاشته را تغییر دهید.</string>
@@ -678,7 +678,7 @@
     <string name="auto_group_manual_short">دستی</string>
     <string name="widget_download">دانلود</string>
     <string name="widget_upload">آپلود</string>
-    <string name="widget_toggle_label">کلید ZedSecure</string>
+    <string name="widget_toggle_label">کلید Dani VPN</string>
     <string name="widget_toggle_description">با یک لمس وصل یا قطع کنید.</string>
     <string name="aether_missing">هستهٔ Aether برای این دستگاه موجود نیست</string>
     <string name="aether_stopped">هستهٔ Aether متوقف شد</string>

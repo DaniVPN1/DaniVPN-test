@@ -29,11 +29,12 @@ class ZsxTamperException : ZsxException("File is corrupt or has been tampered wi
 class ZsxWrongPasswordException : ZsxException("Incorrect password")
 class ZsxExpiredException : ZsxException("This locked config has expired")
 class ZsxPasswordRequiredException : ZsxException("A password is required")
-class ZsxLegacyException : ZsxException("This locked config was made by an older version of ZedSecure")
+class ZsxLegacyException : ZsxException("This locked config was made by an older version of the app")
 
 fun zsxFileName(name: String): String {
     val base = name.trim().ifBlank { "config" }
         .replace(Regex("[^A-Za-z0-9._-]"), "_")
         .take(48)
-    return if (base.endsWith(".zsx")) base else "$base.zsx"
+    val keep = listOf(".dvx", ".zsx", ".txt", ".json").any { base.endsWith(it, ignoreCase = true) }
+    return if (keep) base else "$base.dvx"
 }

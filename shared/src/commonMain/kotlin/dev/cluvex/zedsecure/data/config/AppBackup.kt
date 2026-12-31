@@ -16,7 +16,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 
 object AppBackup {
-    const val FILE_NAME = "zedsecure-backup.json"
+    val FILE_NAME: String get() = "DaniVPN-backup-${dev.cluvex.zedsecure.brand.BrandConfig.dateStamp()}.json"
     private const val MARK = "zedsecureBackup"
     private const val VERSION = 1
 

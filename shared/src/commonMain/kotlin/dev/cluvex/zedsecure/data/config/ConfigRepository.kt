@@ -1795,13 +1795,13 @@ class ConfigRepository(private val store: KeyValueStore) {
             protocol = "LOCKED",
             address = "•••",
             port = 0,
-            transportLabel = "Locked · .zsx",
+            transportLabel = "Locked · .dvx",
             source = ProfileSource.Sealed(Base64.encode(resealed)),
             addedAt = currentTimeMillis(),
             isLocked = true,
             note = meta.note.takeIf { it.isNotBlank() },
         )
-        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format ZedSecure cannot run")) {
+        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format Dani VPN cannot run")) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.SingBox -> profile.toXrayConfigJson()
             else -> Unit
         }
@@ -1901,9 +1901,10 @@ class ConfigRepository(private val store: KeyValueStore) {
 
         private const val EXTRA = "extra:"
 
-        val DEFAULT_UA = "v2rayNG/${AppInfo.versionName}"
+        // Panels (Marzban, 3x-ui, ...) key their output format on a v2rayNG token, so it stays first.
+        val DEFAULT_UA = "v2rayNG/${dev.cluvex.zedsecure.brand.BrandConfig.V2RAYNG_COMPAT_VERSION} ${dev.cluvex.zedsecure.brand.BrandConfig.userAgent}"
 
-        val ALT_UA = "ZedSecure/${AppInfo.versionName}"
+        val ALT_UA = dev.cluvex.zedsecure.brand.BrandConfig.userAgent
 
         const val SING_BOX_UA = "SFA (sing-box 1.14.4; language en_US)"
 
