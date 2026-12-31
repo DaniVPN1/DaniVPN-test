@@ -396,9 +396,10 @@ internal fun NoirHome(
                             modifier = Modifier
                                 .align(Alignment.TopStart)
                                 .padding(12.dp)
-                                .widthIn(max = 230.dp),
+                                .widthIn(max = 190.dp),
                             container = Color.Black.copy(alpha = 0.5f),
                             content = c.text,
+                            showPrefix = false,
                         )
                     }
                     val fault = if (live) info.fault else null

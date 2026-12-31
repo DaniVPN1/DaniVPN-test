@@ -60,7 +60,10 @@ def nodes():
 
 
 def find(pattern):
-    rx = re.compile(pattern, re.I)
+    if pattern.startswith("="):
+        rx = re.compile(pattern[1:])
+    else:
+        rx = re.compile(pattern, re.I)
     for t, d, x, y, _ in nodes():
         if (t and rx.search(t)) or (d and rx.search(d)):
             return x, y, t or d
@@ -125,11 +128,11 @@ def open_settings():
     adb("shell", "input", "tap", str(int(W * 0.82)), str(int(H * 0.92)))
     log("tap dock settings by position")
     time.sleep(3)
-    return bool(find(r"^(About|درباره|Language|زبان)") or scroll_to(r"^(About|درباره)", swipes=3))
+    return bool(find(r"^(About|درباره|Language|زبان)") or scroll_to(r"=^(About|درباره)$", swipes=3))
 
 
 if open_settings():
-    hit = scroll_to(r"^(About|درباره)")
+    hit = scroll_to(r"=^(About|درباره)$")
     if hit:
         adb("shell", "input", "tap", str(hit[0]), str(hit[1]))
         time.sleep(3)

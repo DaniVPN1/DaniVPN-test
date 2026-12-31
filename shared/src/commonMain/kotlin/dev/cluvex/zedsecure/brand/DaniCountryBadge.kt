@@ -59,6 +59,7 @@ fun DaniConnectedCountryBadge(
     container: Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
     content: Color = MaterialTheme.colorScheme.onSurface,
     flagSize: Dp = 26.dp,
+    showPrefix: Boolean = true,
 ) {
     val iso = daniCountryCode(code)
     val keep = remember { arrayOfNulls<String>(1) }
@@ -89,7 +90,7 @@ fun DaniConnectedCountryBadge(
             DaniRoundFlag(shown, flagSize, glow)
             Spacer(Modifier.width(9.dp))
             Text(
-                stringResource(Res.string.dani_connected_to, name),
+                if (showPrefix) stringResource(Res.string.dani_connected_to, name) else name,
                 color = content,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
