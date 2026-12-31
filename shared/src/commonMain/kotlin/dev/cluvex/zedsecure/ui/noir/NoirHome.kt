@@ -278,7 +278,7 @@ internal fun NoirHome(
         (platform.mobileNetworkCountry ?: platform.simCountry)?.trim()?.uppercase()?.takeIf { it.length == 2 }
     }
     val flagColors = rememberFlagColors(if (prefs.flagGlow) exitCode else null)
-    val glowColors = flagColors.ifEmpty { listOf(c.accent) }
+    val glowColors = flagColors.ifEmpty { listOf(c.accent, NoirPalette.BrandCyan) }
     val statusTitle = homeStateLabel(state)
     val boardText = when (state) {
         ConnectionState.Connected -> when {

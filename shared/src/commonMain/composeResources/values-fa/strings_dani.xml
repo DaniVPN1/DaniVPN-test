@@ -21,4 +21,7 @@
     <string name="dani_builtin_locked">سرورهای Dani VPN قابل ویرایش، اشتراک‌گذاری یا حذف نیستند.</string>
     <string name="dani_announce_close">بستن</string>
     <string name="dani_announce_open">باز کردن</string>
+    <string name="noir_customize_accent_neon">بنفش نئونی</string>
+    <string name="noir_customize_accent_cyan">فیروزه‌ای</string>
+    <string name="noir_customize_ground_navy">سرمه‌ای</string>
 </resources>

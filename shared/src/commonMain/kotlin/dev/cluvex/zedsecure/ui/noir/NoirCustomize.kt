@@ -536,7 +536,7 @@ private fun NoirCustomizeColour(p: NoirPrefs, set: NoirCustomizeSet) {
             },
             onReset = {
                 picking = false
-                set { it.copy(accent = NoirAccent.Lime, customAccent = NoirPrefs().customAccent) }
+                set { it.copy(accent = NoirAccent.Neon, customAccent = NoirPrefs().customAccent) }
             },
             onDismiss = { picking = false },
         )
@@ -1046,6 +1046,7 @@ private fun NoirCustomizeFeel(p: NoirPrefs, set: NoirCustomizeSet) {
 }
 
 private fun noirCustomizeGroundName(ground: NoirGround): StringResource = when (ground) {
+    NoirGround.Navy -> Res.string.noir_customize_ground_navy
     NoirGround.Carbon -> Res.string.noir_customize_ground_carbon
     NoirGround.Black -> Res.string.noir_customize_ground_black
     NoirGround.Ink -> Res.string.noir_customize_ground_ink

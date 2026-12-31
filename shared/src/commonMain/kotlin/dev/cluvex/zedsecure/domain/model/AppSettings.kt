@@ -260,7 +260,7 @@ data class AppSettings(
     val customConfigCardColor: Long? = null,
     val customConfigCardTextColor: Long? = null,
 
-    val appDesign: AppDesign = AppDesign.Bento,
+    val appDesign: AppDesign = AppDesign.Noir,
 
     val bento: BentoPrefs = BentoPrefs(),
     val glass: GlassPrefs = GlassPrefs(),
@@ -365,7 +365,7 @@ data class AppSettings(
     val outboundDomainResolve: OutboundDomainResolve = OutboundDomainResolve.ResolveAndAddToHosts,
 
     val domainStrategy: DomainStrategy = DomainStrategy.AsIs,
-    val routingMode: RoutingMode = RoutingMode.BypassLan,
+    val routingMode: RoutingMode = RoutingMode.BypassLanAndIran,
     val blockAds: Boolean = false,
 
     val customProxyRules: String = "",

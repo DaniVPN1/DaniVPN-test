@@ -21,4 +21,7 @@
     <string name="dani_builtin_locked">Dani VPN servers cannot be edited, shared or deleted.</string>
     <string name="dani_announce_close">Close</string>
     <string name="dani_announce_open">Open</string>
+    <string name="noir_customize_accent_neon">Neon purple</string>
+    <string name="noir_customize_accent_cyan">Cyan</string>
+    <string name="noir_customize_ground_navy">Navy</string>
 </resources>

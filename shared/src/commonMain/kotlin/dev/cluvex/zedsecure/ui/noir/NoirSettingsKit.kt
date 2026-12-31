@@ -869,6 +869,8 @@ internal fun NoirSettingsFractionSlider(
 @Composable
 internal fun noirSettingsAccentName(accent: NoirAccent): String = stringResource(
     when (accent) {
+        NoirAccent.Neon -> Res.string.noir_customize_accent_neon
+        NoirAccent.Cyan -> Res.string.noir_customize_accent_cyan
         NoirAccent.Lime -> Res.string.noir_customize_accent_lime
         NoirAccent.Chalk -> Res.string.noir_customize_accent_chalk
         NoirAccent.Ice -> Res.string.noir_customize_accent_ice

@@ -4,10 +4,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class NoirAccent { Lime, Chalk, Ice, Ember, Rose, Violet, Mint, Gold, Custom }
+enum class NoirAccent { Neon, Cyan, Lime, Chalk, Ice, Ember, Rose, Violet, Mint, Gold, Custom }
 
 @Serializable
-enum class NoirGround { Black, Carbon, Ink }
+enum class NoirGround { Navy, Black, Carbon, Ink }
 
 @Serializable
 enum class NoirHero { Flag, Globe, Tunnel, Glow, Minimal }
@@ -32,14 +32,14 @@ enum class NoirBlock { Board, Speed, Quick, Plan }
 
 @Serializable
 data class NoirPrefs(
-    val accent: NoirAccent = NoirAccent.Lime,
-    val customAccent: Long = 0xFFC7F24EL,
-    @SerialName("groundKind") val ground: NoirGround = NoirGround.Black,
+    val accent: NoirAccent = NoirAccent.Neon,
+    val customAccent: Long = 0xFFB44CFFL,
+    @SerialName("groundKind") val ground: NoirGround = NoirGround.Navy,
     val corners: Int = 26,
     val glow: Boolean = true,
     val glowStrength: Float = 0.6f,
     val flagGlow: Boolean = true,
-    @SerialName("heroKind") val hero: NoirHero = NoirHero.Flag,
+    @SerialName("heroKind") val hero: NoirHero = NoirHero.Glow,
     val stars: Boolean = true,
     val arrivalFlash: Boolean = true,
     val board: NoirBoard = NoirBoard.Flap,
