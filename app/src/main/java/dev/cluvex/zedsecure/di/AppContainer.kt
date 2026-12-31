@@ -29,6 +29,7 @@ class AppContainer(context: Context) {
 
     init {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
+        dev.cluvex.zedsecure.brand.DaniAnnouncements.store = AndroidKeyValueStore(context, "dani_brand")
         dev.cluvex.zedsecure.core.SshHostKeys.attach(AndroidKeyValueStore(context, "zed_ssh_keys"))
 
         AppInfo.versionName = BuildConfig.VERSION_NAME

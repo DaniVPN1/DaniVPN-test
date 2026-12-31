@@ -196,6 +196,7 @@ fun HomeScreen(
 ) {
     val ui by connectionVm.ui.collectAsStateWithLifecycle()
     val live = ui.state == ConnectionState.Connected
+    dev.cluvex.zedsecure.brand.DaniAnnouncementHost(trigger = live)
     val held by homeVm.info.collectAsStateWithLifecycle()
     val infoExpanded by homeVm.expanded.collectAsStateWithLifecycle()
 

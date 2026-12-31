@@ -164,6 +164,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bouncycastle)
 

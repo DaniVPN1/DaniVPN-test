@@ -155,6 +155,8 @@ fun ServersScreen(
     val modern = bento || glass || noir
     val springIn = !reduceMotion && (design == dev.cluvex.zedsecure.domain.model.AppDesign.Pixel || modern)
     var query by rememberSaveable { mutableStateOf("") }
+    var protoFilterName by rememberSaveable { mutableStateOf(dev.cluvex.zedsecure.brand.ProtocolFamily.All.name) }
+    val protoFilter = dev.cluvex.zedsecure.brand.ProtocolFamily.byName(protoFilterName)
     var noirOpenId by rememberSaveable { mutableStateOf<String?>(null) }
     val noirConnection = if (noir) dev.cluvex.zedsecure.ui.noir.rememberNoirServersConnection()
     else dev.cluvex.zedsecure.domain.model.ConnectionState.Idle
@@ -1507,8 +1509,18 @@ fun ServersScreen(
                                 )
                             }
                         }
+                        if (order.size >= 2) {
+                            item(key = "dani-proto-chips", span = { GridItemSpan(maxLineSpan) }) {
+                                dev.cluvex.zedsecure.brand.ProtocolFilterChips(
+                                    profiles = order,
+                                    selected = protoFilter,
+                                    onSelect = { protoFilterName = it.name },
+                                )
+                            }
+                        }
                         val needle = (if (glass) glassSearch?.query.orEmpty() else query).trim().lowercase()
-                        val visibleOrder = if (needle.isEmpty()) order else order.filter { p ->
+                        val protoOrder = order.filter { protoFilter.matches(it) }
+                        val visibleOrder = if (needle.isEmpty()) protoOrder else protoOrder.filter { p ->
                             p.name.lowercase().contains(needle) || p.address.lowercase().contains(needle) ||
                                 p.transportLabel.lowercase().contains(needle) || p.protocol.lowercase().contains(needle)
                         }
@@ -1531,7 +1543,7 @@ fun ServersScreen(
                                         .then(if (position == 0) Modifier.tourTarget(TourTargets.SERVER_CARD) else Modifier)
                                         .then(
 
-                                            if (selecting || needle.isNotEmpty()) Modifier
+                                            if (selecting || needle.isNotEmpty() || protoFilter != dev.cluvex.zedsecure.brand.ProtocolFamily.All) Modifier
                                             else Modifier.longPressDraggableHandle(
                                                 onDragStopped = { repository.reorder(order.map { it.id }) },
                                             ),

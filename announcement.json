@@ -1,0 +1,9 @@
+{
+  "id": "welcome-1",
+  "enabled": false,
+  "title": "Dani VPN",
+  "message": "به Dani VPN خوش آمدید.",
+  "button_text": "کانال",
+  "button_url": "https://t.me/V2RayConfing7",
+  "level": "info"
+}

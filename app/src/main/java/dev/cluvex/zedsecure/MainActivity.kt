@@ -254,6 +254,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleRenewRequest(intent)
         if (!handleDeepLink(intent)) handleIncomingZsx(intent)
         handleConnectRequest(intent)
     }
@@ -319,6 +320,8 @@ class MainActivity : ComponentActivity() {
         dev.cluvex.zedsecure.core.CertImportAndroid.installer = ::installCredential
         dev.cluvex.zedsecure.core.CertImportAndroid.install()
         maybeRequestNotificationPermission()
+        dev.cluvex.zedsecure.core.DaniExpiryWorker.schedule(applicationContext)
+        handleRenewRequest(intent)
 
         if (savedInstanceState == null) {
             if (!handleDeepLink(intent)) handleIncomingZsx(intent)
@@ -522,6 +525,13 @@ class MainActivity : ComponentActivity() {
             } else {
                 controller.startProvisioned(this@MainActivity, remark)
             }
+        }
+    }
+
+    private fun handleRenewRequest(intent: Intent?) {
+        if (intent?.getBooleanExtra(dev.cluvex.zedsecure.core.DaniExpiryWorker.EXTRA_OPEN_RENEW, false) == true) {
+            intent.removeExtra(dev.cluvex.zedsecure.core.DaniExpiryWorker.EXTRA_OPEN_RENEW)
+            dev.cluvex.zedsecure.brand.DaniHub.requestRenewSheet()
         }
     }
 

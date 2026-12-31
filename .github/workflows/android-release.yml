@@ -111,6 +111,18 @@ jobs:
             --ks-pass env:STORE_PW --key-pass env:KEY_PW --min-sdk-version 24 \
             --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
             --out "dist/DaniVPN-$V-universal-arm.apk" /tmp/universal-aligned.apk
+          # AGP drops v1 (JAR) signing when minSdk >= 24, so re-sign the splits explicitly with v1 + v2.
+          for abi in arm64-v8a armeabi-v7a; do
+            cp "dist/DaniVPN-$V-$abi.apk" /tmp/split.apk
+            STORE_PW=$(grep '^storePassword=' keystore.properties | cut -d= -f2-) \
+            KEY_PW=$(grep '^keyPassword=' keystore.properties | cut -d= -f2-) \
+            "$BT/apksigner" sign --ks release.keystore --ks-type PKCS12 \
+              --ks-key-alias "$(grep '^keyAlias=' keystore.properties | cut -d= -f2-)" \
+              --ks-pass env:STORE_PW --key-pass env:KEY_PW --min-sdk-version 24 \
+              --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false \
+              --out "dist/DaniVPN-$V-$abi.apk" /tmp/split.apk
+            rm -f /tmp/split.apk
+          done
           rm -f /tmp/universal.apk /tmp/universal-aligned.apk dist/*.idsig
           : > dist/apksigner-verify.txt
           for apk in dist/DaniVPN-*.apk; do

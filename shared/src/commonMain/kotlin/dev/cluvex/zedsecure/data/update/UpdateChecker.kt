@@ -22,13 +22,14 @@ object PlayStore {
 enum class Distribution { PlayStore, GitHub, AppStore }
 
 object GitHubReleases {
-    const val REPO = "CluvexStudio/ZedSecure"
+    const val REPO = dev.cluvex.zedsecure.brand.BrandConfig.REPO_SLUG
 
     const val PROJECT_URL = "https://github.com/$REPO"
 
     const val LATEST_URL = "$PROJECT_URL/releases/latest"
 
-    const val LATEST_API = "https://api.github.com/repos/$REPO/releases/latest"
+    // Dani VPN ships pre-releases too, so read the newest release of any kind.
+    const val LATEST_API = "https://api.github.com/repos/$REPO/releases?per_page=1"
 }
 
 data class UpdateInfo(
@@ -81,7 +82,8 @@ object UpdateChecker {
     private val releaseJson = Json { ignoreUnknownKeys = true; isLenient = true }
 
     fun parseGitHubRelease(body: String, abis: List<String>): UpdateInfo? {
-        val root = releaseJson.parseToJsonElement(body) as? JsonObject ?: return null
+        val parsed = releaseJson.parseToJsonElement(body)
+        val root = (parsed as? JsonObject) ?: ((parsed as? JsonArray)?.firstOrNull() as? JsonObject) ?: return null
         fun JsonObject.text(key: String) = (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
         val tag = root.text("tag_name") ?: return null
         val version = Regex("""\d+(?:\.\d+)+""").find(tag)?.value ?: return null
@@ -92,8 +94,10 @@ object UpdateChecker {
             name to url
         }.toMap()
         val apk = if (abis.isEmpty()) null else {
-            (abis.map { "ZedSecure-$version-$it.apk" } + "ZedSecure-$version-universal.apk")
-                .firstNotNullOfOrNull { assets[it] }
+            (abis.map { "-$it.apk" } + "-universal-arm.apk")
+                .firstNotNullOfOrNull { suffix ->
+                    assets.entries.firstOrNull { it.key.startsWith("DaniVPN-") && it.key.endsWith(suffix) }?.value
+                }
         }
         return UpdateInfo(
             versionName = version,
