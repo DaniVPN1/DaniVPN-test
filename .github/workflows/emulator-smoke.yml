@@ -43,6 +43,11 @@ jobs:
           fi
           ls -l apk
           cp "$(ls apk/*universal-arm.apk | head -1)" app.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for a in apk/*.apk; do
+            if "$BT/zipalign" -c -P 16 4 "$a" >/dev/null; then echo "aligned OK: $a"; else echo "::warning::not aligned: $a"; fi
+            unzip -v "$a" resources.arsc | grep resources.arsc
+          done | tee align.txt
       - name: Run on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -59,6 +64,7 @@ jobs:
           name: smoke-api${{ matrix.api }}
           path: |
             install.txt
+            align.txt
             resumed.txt
             screenshot.png
             logcat-full.txt
