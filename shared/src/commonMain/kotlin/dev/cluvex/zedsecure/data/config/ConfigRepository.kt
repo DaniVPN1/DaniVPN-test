@@ -839,6 +839,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun shareLinkOf(profile: VpnProfile): String? {
+        if (profile.isBuiltin) return null
         val src = profile.source
         val memberIds = when (src) {
             is ProfileSource.ProxyChain -> src.memberIds
@@ -1161,7 +1162,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun exportAllPayloads(): String =
-        _profiles.value.mapNotNull { it.rawPayload() }.joinToString("\n")
+        _profiles.value.filterNot { it.isBuiltin }.mapNotNull { it.rawPayload() }.joinToString("\n")
 
     data class RestoreResult(val subscriptions: Int, val servers: Int)
 
@@ -1393,7 +1394,9 @@ class ConfigRepository(private val store: KeyValueStore) {
     fun moveToGroup(profileId: String, groupId: String) = moveToGroup(listOf(profileId), groupId)
 
     fun moveToGroup(profileIds: Collection<String>, groupId: String) {
-        val ids = profileIds.toSet()
+        if (groupId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
+        val builtinIds = _profiles.value.filter { it.isBuiltin }.mapTo(HashSet()) { it.id }
+        val ids = profileIds.toSet() - builtinIds
         if (ids.isEmpty()) return
         _profiles.value = _profiles.value.map {
             if (it.id in ids) it.copy(subscriptionId = groupId) else it
@@ -1402,7 +1405,8 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun removeAll(ids: Collection<String>) {
-        val doomed = ids.toSet()
+        val builtinIds = _profiles.value.filter { it.isBuiltin }.mapTo(HashSet()) { it.id }
+        val doomed = ids.toSet() - builtinIds
         if (doomed.isEmpty()) return
         _profiles.value = _profiles.value.filterNot { it.id in doomed }
         doomed.forEach { scrubChainMember(it) }
@@ -1411,6 +1415,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun renameSubscription(id: String, newName: String) {
+        if (id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
         val trimmed = newName.trim()
         if (trimmed.isEmpty()) return
         _subscriptions.value = _subscriptions.value.map {
@@ -1426,6 +1431,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         newUrl: String? = null,
         preset: dev.cluvex.zedsecure.domain.config.SubscriptionPreset? = null,
     ) {
+        if (id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
         val trimmedName = newName.trim()
         val trimmedUa = userAgent?.trim()?.takeIf { it.isNotBlank() }
         val trimmedUrl = newUrl?.trim()?.takeIf { it.isNotBlank() }
@@ -1525,6 +1531,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun removeSubscription(id: String, alsoRemoveServers: Boolean = true) {
+        if (id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
         _subscriptions.value = _subscriptions.value.filterNot { it.id == id }
         persistSubscriptions()
         if (alsoRemoveServers) removeAll { it.subscriptionId == id }

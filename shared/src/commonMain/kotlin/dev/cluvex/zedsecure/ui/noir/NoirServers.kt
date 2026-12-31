@@ -1194,9 +1194,11 @@ private fun ServersDetails(
             add(NoirServersTool(GlassIcons.Qr, Res.string.noir_servers_qr, onShareQr))
         }
         if (profile.isEditable) add(NoirServersTool(GlassIcons.Sliders, Res.string.action_edit, onEdit))
-        add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))
-        if (onMoveGroup != null) add(NoirServersTool(GlassIcons.Folder, Res.string.noir_servers_move, onMoveGroup))
-        add(NoirServersTool(GlassIcons.Trash, Res.string.action_delete, onDelete, danger = true))
+        if (!profile.isBuiltin) {
+            add(NoirServersTool(GlassIcons.Pencil, Res.string.servers_rename, onRename))
+            if (onMoveGroup != null) add(NoirServersTool(GlassIcons.Folder, Res.string.noir_servers_move, onMoveGroup))
+            add(NoirServersTool(GlassIcons.Trash, Res.string.action_delete, onDelete, danger = true))
+        }
     }
     val tech = if (profile.isCustom) {
         stringResource(Res.string.servers_custom_config)

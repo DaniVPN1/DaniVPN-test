@@ -17,7 +17,7 @@ kotlin {
     }
 }
 
-val zedVersion = project.property("danivpn.versionName") as String
+val zedVersion = (project.property("danivpn.versionName") as String).substringBefore("-")
 
 val generateVersion = tasks.register("generateVersion") {
     val out = layout.buildDirectory.dir("generated/version")

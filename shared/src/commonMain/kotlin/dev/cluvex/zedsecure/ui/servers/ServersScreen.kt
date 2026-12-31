@@ -1273,7 +1273,8 @@ fun ServersScreen(
                         }
                     }
                     val onDelete = {
-                        if (confirmRemove) deleteTarget = profile else repository.remove(profile.id)
+                        if (profile.isBuiltin) Unit
+                        else if (confirmRemove) deleteTarget = profile else repository.remove(profile.id)
                     }
                     val subscriptionName = subscriptions.firstOrNull { it.id == profile.subscriptionId }?.name
                     if (noir) {
@@ -3108,13 +3109,13 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
         enabled = profile.isEditable,
         onClick = { close(); onEdit() },
     )
-    dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
+    if (!profile.isBuiltin) dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
         text = stringResource(Res.string.servers_rename),
         icon = Res.drawable.ic_description,
         glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Doc,
         onClick = { close(); onRename() },
     )
-    onMoveGroup?.let { move ->
+    onMoveGroup?.takeUnless { profile.isBuiltin }?.let { move ->
         dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
             text = stringResource(Res.string.groups_move),
             icon = Res.drawable.ic_add_link,
@@ -3137,6 +3138,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
             onClick = { close(); onPingReal() },
         )
     }
+    if (profile.isBuiltin) return
     dev.cluvex.zedsecure.ui.glass.ZedMenuDivider()
     dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
         text = stringResource(Res.string.action_delete),

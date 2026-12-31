@@ -33,6 +33,7 @@ object BrandConfig {
 
     /** Group name the operator's own (locked) servers are shown under. */
     const val BUILTIN_GROUP_NAME = "Dani VPN"
+    const val BUILTIN_ID_PREFIX = "builtin-"
     const val BUILTIN_SUBSCRIPTION_PREFIX = "builtin-sub-"
     const val BUILTIN_ASSETS_SUBSCRIPTION_ID = "builtin-assets"
 
