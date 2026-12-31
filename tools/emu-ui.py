@@ -146,6 +146,12 @@ if tap(r"^(Settings|تنظیمات)$", 3):
             back()
         back()
     time.sleep(2)
+    lang = scroll_to(r"^(Language|زبان)$", up=True) or scroll_to(r"^(Language|زبان)$")
+    if lang:
+        adb("shell", "input", "tap", str(lang[0]), str(lang[1]))
+        time.sleep(3)
+        shot("07-language")
+        back()
     sup = scroll_to(r"^(Support the project|حمایت مالی)$", up=True) or scroll_to(r"^(Support the project|حمایت مالی)$")
     if sup:
         adb("shell", "input", "tap", str(sup[0]), str(sup[1]))

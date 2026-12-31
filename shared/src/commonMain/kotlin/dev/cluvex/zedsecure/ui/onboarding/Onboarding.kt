@@ -347,7 +347,6 @@ private fun WelcomeStep(settings: AppSettings, onLanguage: (AppLanguage) -> Unit
                 AppLanguage.English to "English",
                 AppLanguage.Chinese to "中文",
                 AppLanguage.Russian to "Русский",
-                AppLanguage.Spanish to "Español",
             ).forEach { (lang, label) ->
                 ChoiceTile(label, settings.language == lang, Modifier.weight(1f)) {
                     if (settings.language != lang) onLanguage(lang)

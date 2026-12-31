@@ -88,7 +88,7 @@ import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
-    NoirStyle, Licenses,
+    NoirStyle, Licenses, Language,
 }
 
 @Composable
@@ -270,6 +270,7 @@ fun SettingsScreen(
             SettingsPage.DnsProtocols -> DnsProtocolsPage(settings, contentPadding, modifier, onUpdate) { page = SettingsPage.DnsScanner }
             SettingsPage.About -> AboutPage(contentPadding, modifier) { page = SettingsPage.Licenses }
             SettingsPage.Licenses -> LicensesPage(contentPadding, modifier)
+            SettingsPage.Language -> LanguagePage(settings.language, contentPadding, modifier, onLanguage)
             SettingsPage.DnsScanner -> DnsScannerPage(
                 contentPadding,
                 modifier,
@@ -402,6 +403,11 @@ private fun RootPage(
             stringResource(Res.string.settings_group_personal),
             modifier = Modifier.tourTargetInPage(TourTargets.SETTINGS_LOOK),
         ) {
+            SettingsMenuRow(
+                stringResource(Res.string.settings_language),
+                languageLabel(settings.language),
+                art = SettingsArts.Language,
+            ) { onOpen(SettingsPage.Language) }
             SettingsMenuRow(
                 stringResource(Res.string.title_ui_settings),
                 stringResource(Res.string.summary_ui_settings),
@@ -629,6 +635,7 @@ private fun GlassRoot(
             GlassEntry(stringResource(Res.string.title_advanced), null, SettingsArts.Advanced, listOf(stringResource(Res.string.summary_advanced))) { onOpen(SettingsPage.Advanced) },
         ),
         buildList {
+            add(GlassEntry(stringResource(Res.string.settings_language), languageLabel(settings.language), SettingsArts.Language, emptyList()) { onOpen(SettingsPage.Language) })
             add(GlassEntry(stringResource(Res.string.title_ui_settings), stringResource(Res.string.glass_design_name), SettingsArts.Appearance, listOf(stringResource(Res.string.summary_ui_settings), stringResource(Res.string.home_design_title))) { onOpen(SettingsPage.Ui) })
             add(GlassEntry(stringResource(Res.string.nav_style_title), null, SettingsArts.Mode, listOf(navTabsSummary(settings))) { onOpen(SettingsPage.NavBar) })
             add(GlassEntry(stringResource(Res.string.monitor_title), null, SettingsArts.Monitor, listOf(stringResource(Res.string.monitor_subtitle))) { onOpen(SettingsPage.Monitor) })
@@ -823,6 +830,12 @@ private fun BentoRoot(
         },
     )
     val entries = buildList {
+        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
+            key = "language",
+            title = stringResource(Res.string.settings_language),
+            summary = languageLabel(settings.language),
+            art = SettingsArts.Language,
+        ) { onOpen(SettingsPage.Language) })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "appearance",
             title = stringResource(Res.string.title_ui_settings),
@@ -1541,7 +1554,6 @@ private fun UiPage(
                     AppLanguage.Persian to "فارسی",
                     AppLanguage.Chinese to "中文",
                     AppLanguage.Russian to "Русский",
-                    AppLanguage.Spanish to "Español",
                 ),
                 selected = s.language,
                 onSelected = onLanguage,
@@ -3030,6 +3042,45 @@ private fun ModePage(
                     title = stringResource(Res.string.mode_proxy_explained),
                     body = stringResource(Res.string.mode_proxy_explained_body),
                 )
+            }
+        }
+    }
+}
+
+
+/** Languages offered everywhere (Settings and onboarding). */
+@Composable
+internal fun languageOptions(): List<Pair<AppLanguage, String>> = listOf(
+    AppLanguage.System to stringResource(Res.string.settings_language_system),
+    AppLanguage.Persian to "فارسی",
+    AppLanguage.English to "English",
+    AppLanguage.Chinese to "中文",
+    AppLanguage.Russian to "Русский",
+)
+
+@Composable
+internal fun languageLabel(language: AppLanguage): String =
+    languageOptions().firstOrNull { it.first == language }?.second ?: stringResource(Res.string.settings_language_system)
+
+@Composable
+internal fun LanguagePage(
+    current: AppLanguage,
+    contentPadding: PaddingValues,
+    modifier: Modifier,
+    onLanguage: (AppLanguage) -> Unit,
+) {
+    SettingsPageScaffold(
+        title = stringResource(Res.string.settings_language),
+        art = SettingsArts.Language,
+        contentPadding = contentPadding,
+        modifier = modifier,
+    ) {
+        SettingsGroup(stringResource(Res.string.settings_language)) {
+            languageOptions().forEach { (lang, label) ->
+                SettingsMenuRow(
+                    title = label,
+                    subtitle = if (lang == current) "✓" else null,
+                ) { if (lang != current) onLanguage(lang) }
             }
         }
     }

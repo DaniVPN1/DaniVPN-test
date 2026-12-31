@@ -115,6 +115,14 @@ internal fun NoirSettingsRoot(
             entries = buildList {
                 add(
                     NoirSettingsEntry(
+                        stringResource(Res.string.settings_language),
+                        dev.cluvex.zedsecure.ui.settings.languageLabel(settings.language),
+                        SettingsArts.Language,
+                        emptyList(),
+                    ) { onOpen(SettingsPage.Language) },
+                )
+                add(
+                    NoirSettingsEntry(
                         stringResource(Res.string.title_ui_settings),
                         stringResource(Res.string.noir_settings_design_name),
                         SettingsArts.Appearance,

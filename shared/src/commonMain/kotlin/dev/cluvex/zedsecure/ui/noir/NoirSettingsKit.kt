@@ -125,6 +125,7 @@ private fun noirSettingsLook(key: String): NoirSettingsLook? {
     val icon = when (key) {
         "support" -> GlassIcons.Heart
         "appearance" -> GlassIcons.Palette
+        "language" -> GlassIcons.Globe
         "mode" -> GlassIcons.Shield
         "monitor" -> GlassIcons.Waveform
         "ai" -> GlassIcons.Sparkles

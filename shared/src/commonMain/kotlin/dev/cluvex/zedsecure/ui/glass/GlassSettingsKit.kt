@@ -60,6 +60,7 @@ private class ArtLook(val color: (Boolean) -> Color, val vector: androidx.compos
 private fun artLook(key: String): ArtLook? = when (key) {
     "support" -> ArtLook(IosColors::pink, GlassIcons.Heart)
     "appearance" -> ArtLook(IosColors::cyan, GlassIcons.Palette)
+    "language" -> ArtLook(IosColors::blue, GlassIcons.Globe)
     "mode" -> ArtLook(IosColors::green, GlassIcons.Shield)
     "monitor" -> ArtLook(IosColors::red, GlassIcons.Waveform)
     "ai" -> ArtLook(IosColors::purple, GlassIcons.Sparkles)
