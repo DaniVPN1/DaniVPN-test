@@ -15,6 +15,8 @@ val keystoreProperties = Properties().apply {
     }
 }
 val hasReleaseKeystore = keystorePropertiesFile.exists()
+// CI emulator smoke test only: also build an x86_64 split (same code, same R8/minify config).
+val emuX86 = System.getenv("DANI_EMU_X86") == "1"
 
 android {
     namespace = "dev.cluvex.zedsecure"
@@ -70,6 +72,8 @@ android {
             )
             if (hasReleaseKeystore) {
                 signingConfig = signingConfigs.getByName("release")
+            } else if (emuX86) {
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
@@ -95,6 +99,7 @@ android {
             isEnable = !buildingBundle
             reset()
             include("arm64-v8a", "armeabi-v7a")
+            if (emuX86) include("x86_64")
             isUniversalApk = false
         }
     }
