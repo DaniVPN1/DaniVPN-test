@@ -127,10 +127,12 @@ jobs:
           : > dist/apksigner-verify.txt
           for apk in dist/DaniVPN-*.apk; do
             echo "== $(basename "$apk")" | tee -a dist/apksigner-verify.txt
-            "$BT/apksigner" verify -v --print-certs "$apk" | grep -vE '^WARNING' | tee -a dist/apksigner-verify.txt
-            "$BT/apksigner" verify -v "$apk" | grep -q 'Verified using v1 scheme (JAR signing): true' || { echo "::error::$apk lacks v1"; exit 1; }
-            "$BT/apksigner" verify -v "$apk" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' || { echo "::error::$apk lacks v2"; exit 1; }
-            "$BT/apksigner" verify -v "$apk" | grep -q 'Verified using v3 scheme (APK Signature Scheme v3): false' || { echo "::error::$apk has v3"; exit 1; }
+            "$BT/apksigner" verify -v --min-sdk-version 23 --print-certs "$apk" | grep -vE '^WARNING' | tee -a dist/apksigner-verify.txt
+            "$BT/apksigner" verify -v --min-sdk-version 23 "$apk" | grep -q 'Verified using v1 scheme (JAR signing): true' || { echo "::error::$apk lacks v1"; exit 1; }
+            "$BT/apksigner" verify -v --min-sdk-version 23 "$apk" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true' || { echo "::error::$apk lacks v2"; exit 1; }
+            "$BT/apksigner" verify -v --min-sdk-version 23 "$apk" | grep -q 'Verified using v3 scheme (APK Signature Scheme v3): false' || { echo "::error::$apk has v3"; exit 1; }
+            # apksigner only checks the JAR signature when asked for an API < 24 target; also require the files.
+            unzip -l "$apk" | grep -qE 'META-INF/[^/]+\.(RSA|EC|DSA)$' || { echo "::error::$apk has no JAR signature block"; exit 1; }
             "$BT/aapt2" dump badging "$apk" | grep -E "^package:|native-code" | tee -a dist/apksigner-verify.txt
           done
           ( cd dist && sha256sum DaniVPN-*.apk > SHA256SUMS.txt )

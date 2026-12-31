@@ -100,10 +100,8 @@ fun DaniAnnouncementHost(trigger: Any? = null) {
                 TextButton(onClick = close) { Text(a.buttonText.ifBlank { "OK" }) }
             }
         },
-        dismissButton = if (a.buttonUrl.isNotBlank()) {
-            { TextButton(onClick = close) { Text("✕") } }
-        } else {
-            null
+        dismissButton = {
+            if (a.buttonUrl.isNotBlank()) TextButton(onClick = close) { Text("✕") }
         },
     )
 }
