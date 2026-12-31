@@ -44,6 +44,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -220,6 +222,15 @@ fun HomeScreen(
 
     if (design != AppDesign.Old) {
         Box(modifier.fillMaxSize()) {
+            val danDensity = androidx.compose.ui.platform.LocalDensity.current
+            val danLd = androidx.compose.ui.platform.LocalLayoutDirection.current
+            var danLineH by remember { mutableStateOf(0.dp) }
+            val danPad = PaddingValues(
+                start = contentPadding.calculateStartPadding(danLd),
+                top = contentPadding.calculateTopPadding() + danLineH,
+                end = contentPadding.calculateEndPadding(danLd),
+                bottom = contentPadding.calculateBottomPadding(),
+            )
             if (design == AppDesign.Glass) {
                 val budget = dev.cluvex.zedsecure.ui.theme.LocalMotionBudget.current
                 dev.cluvex.zedsecure.ui.glass.GlassHome(
@@ -231,7 +242,7 @@ fun HomeScreen(
                     localProxyAddress = localProxyAddress,
                     showConnectionInfo = showConnectionInfo,
                     animate = !reduceMotion && budget != dev.cluvex.zedsecure.ui.theme.MotionBudget.Paused,
-                    contentPadding = contentPadding,
+                    contentPadding = danPad,
                     onToggleConnection = onToggleConnection,
                     onBrowseConfigs = onBrowseConfigs,
                     onOpenSpeedTest = onOpenSpeedTest,
@@ -260,7 +271,7 @@ fun HomeScreen(
                     localProxyAddress = localProxyAddress,
                     showConnectionInfo = showConnectionInfo,
                     animate = !reduceMotion && budget != dev.cluvex.zedsecure.ui.theme.MotionBudget.Paused,
-                    contentPadding = contentPadding,
+                    contentPadding = danPad,
                     onToggleConnection = onToggleConnection,
                     onBrowseConfigs = onBrowseConfigs,
                     onPickServer = onPickServer,
@@ -296,7 +307,7 @@ fun HomeScreen(
                     localProxyAddress = localProxyAddress,
                     showConnectionInfo = showConnectionInfo,
                     animate = !reduceMotion && budget != dev.cluvex.zedsecure.ui.theme.MotionBudget.Paused,
-                    contentPadding = contentPadding,
+                    contentPadding = danPad,
                     onToggleConnection = onToggleConnection,
                     onBrowseConfigs = onBrowseConfigs,
                     onPickServer = onPickServer,
@@ -346,7 +357,7 @@ fun HomeScreen(
                     localProxyAddress = localProxyAddress,
                     showConnectionInfo = showConnectionInfo,
                     reduceMotion = reduceMotion,
-                    contentPadding = contentPadding,
+                    contentPadding = danPad,
                     onToggleConnection = onToggleConnection,
                     onBrowseConfigs = onBrowseConfigs,
                     onSecretUnlocked = onSecretUnlocked,
@@ -367,6 +378,12 @@ fun HomeScreen(
                     },
                 )
             }
+            dev.cluvex.zedsecure.brand.DaniSubscriptionLine(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = contentPadding.calculateTopPadding())
+                    .onSizeChanged { danLineH = with(danDensity) { it.height.toDp() } },
+            )
             ParticleBurst(trigger = burst)
             dev.cluvex.zedsecure.ui.easteregg.LaserBounce(
                 trigger = laser,
@@ -414,6 +431,7 @@ fun HomeScreen(
                     onSecretUnlocked = onSecretUnlocked,
                     onShowLogs = { showLogs = true },
                 )
+                dev.cluvex.zedsecure.brand.DaniSubscriptionLine()
 
                 val fault = when {
                     ui.state == ConnectionState.Error ->
