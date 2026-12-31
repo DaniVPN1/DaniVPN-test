@@ -20,7 +20,7 @@ on:
         default: ""
       update_from:
         description: "x86build only: also build this older commit (same debug key) and test install-as-update"
-        default: "8d848db"
+        default: "8d848dbae69382337f111d2eca6f8714912da62f"
 
 permissions:
   contents: read

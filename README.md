@@ -43,7 +43,7 @@ Android 7.0 or newer. APKs are signed with APK Signature Scheme v1 and v2.
 
 ## Support
 
-- Renew / support: [Telegram bot](https://t.me/Dani_VP1N_bot)
+- Renew / support: [Telegram bot](https://t.me/Dan_VPN2_bot)
 - News: [Telegram channel](https://t.me/V2RayConfing7)
 
 ## Building

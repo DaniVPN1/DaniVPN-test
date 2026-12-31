@@ -7,4 +7,4 @@
   and an IP-lookup service when you choose to show connection info.
 - Traffic through a VPN server is handled by that server's operator.
 
-Questions: https://t.me/Dani_VP1N_bot
+Questions: https://t.me/Dan_VPN2_bot

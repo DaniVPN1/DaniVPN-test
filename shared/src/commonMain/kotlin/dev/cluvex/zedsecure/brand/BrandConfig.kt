@@ -20,7 +20,7 @@ object BrandConfig {
     const val ANNOUNCEMENT_URL = "https://raw.githubusercontent.com/$REPO_SLUG/main/announcement.json"
 
     /** Renewal and support both go to the bot. */
-    const val BOT_URL = "https://t.me/Dani_VP1N_bot"
+    const val BOT_URL = "https://t.me/Dan_VPN2_bot"
     const val RENEW_URL = BOT_URL
     const val SUPPORT_URL = BOT_URL
     const val CHANNEL_URL = "https://t.me/V2RayConfing7"
