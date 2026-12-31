@@ -1,0 +1,1 @@
+# One share link per line (vless://, vmess://, trojan://, ss://, hy2://, ...). Lines starting with # are ignored.

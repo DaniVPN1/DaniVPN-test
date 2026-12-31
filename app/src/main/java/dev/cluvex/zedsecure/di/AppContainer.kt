@@ -114,6 +114,18 @@ class AppContainer(context: Context) {
                 }
         }
 
+        // Dani VPN: the operator's locked "Dani VPN" group (bundled + BrandConfig subscriptions).
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                dev.cluvex.zedsecure.brand.BuiltinServers.sync(
+                    repository = configRepository,
+                    store = AndroidKeyValueStore(context, "dani_brand"),
+                    assets = dev.cluvex.zedsecure.core.BuiltinAssets.load(context),
+                    delayUrl = settingsRepository.settings.value.delayTestUrl,
+                )
+            }
+        }
+
         scope.launch {
             kotlinx.coroutines.delay(SUBSCRIPTION_FIRST_CHECK_MS)
             while (true) {

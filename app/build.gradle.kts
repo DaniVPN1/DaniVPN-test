@@ -32,6 +32,12 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
+
+        // Key shares for the encrypted built-in servers blob (set by CI only; empty locally).
+        val bk1 = providers.environmentVariable("DANI_BK1").orElse("").get()
+        val bk2 = providers.environmentVariable("DANI_BK2").orElse("").get()
+        buildConfigField("String", "DANI_BK1", "\"$bk1\"")
+        buildConfigField("String", "DANI_BK2", "\"$bk2\"")
     }
 
     signingConfigs {

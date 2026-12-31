@@ -56,6 +56,25 @@ jobs:
           fi
           find app/src/main/jniLibs -name '*.so' | sort
 
+      - name: Encrypt built-in Dani VPN servers into the APK assets (secret, never committed)
+        env:
+          BUILTIN_OVPN_ZIP_B64: ${{ secrets.BUILTIN_OVPN_ZIP_B64 }}
+        run: |
+          set -e
+          dest=app/src/main/assets/builtin
+          mkdir -p "$dest"
+          rm -f "$dest/servers.bin"
+          if [ -z "$BUILTIN_OVPN_ZIP_B64" ]; then echo "no built-in servers secret; shipping an empty group"; exit 0; fi
+          pip install --quiet cryptography
+          tmp=$(mktemp -d)
+          printf '%s' "$BUILTIN_OVPN_ZIP_B64" | base64 -d > "$tmp/pack"
+          mkdir "$tmp/x"
+          if unzip -tq "$tmp/pack" >/dev/null 2>&1; then unzip -q "$tmp/pack" -d "$tmp/x"; else tar -xf "$tmp/pack" -C "$tmp/x"; fi
+          python3 tools/seal-builtin.py "$tmp/x" "$dest/servers.bin" > "$tmp/keys.env"
+          while IFS='=' read -r k v; do echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done < "$tmp/keys.env"
+          rm -rf "$tmp"
+          ls -l "$dest"
+
       - name: Unlock signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -105,9 +124,11 @@ jobs:
           ( cd dist && sha256sum DaniVPN-*.apk > SHA256SUMS.txt )
           ls -l dist
 
-      - name: Forget the key
+      - name: Forget the key and the built-in servers
         if: always()
-        run: shred -u release.keystore keystore.properties 2>/dev/null || rm -f release.keystore keystore.properties
+        run: |
+          shred -u release.keystore keystore.properties 2>/dev/null || rm -f release.keystore keystore.properties
+          rm -f app/src/main/assets/builtin/servers.bin app/src/main/assets/builtin/*.ovpn
 
       - uses: actions/upload-artifact@v4
         with: { name: android-apks, path: dist/*, retention-days: 14 }

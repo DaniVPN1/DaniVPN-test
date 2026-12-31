@@ -52,6 +52,14 @@ object AppBackup {
         subscriptions: List<Subscription>,
         profiles: List<VpnProfile>,
         activeId: String?,
+    ): String = exportFiltered(settings, subscriptions.filterNot { it.isBuiltin }, profiles.filterNot { it.isBuiltin }, activeId)
+
+    // Dani VPN: the operator's built-in servers never leave the app.
+    private fun exportFiltered(
+        settings: AppSettings,
+        subscriptions: List<Subscription>,
+        profiles: List<VpnProfile>,
+        activeId: String?,
     ): String = buildString {
         append("{\"").append(MARK).append("\":").append(VERSION)
         append(",\"settings\":").append(settingsJson.encodeToString(AppSettings.serializer(), settings))
@@ -66,7 +74,7 @@ object AppBackup {
         val payload = runCatching { json.decodeFromString(Payload.serializer(), text) }.getOrNull()
         if (payload != null) {
             if (payload.version <= 0) return null
-            return Contents(settingsOf(payload.settings), payload.subscriptions, payload.profiles, payload.activeId)
+            return Contents(settingsOf(payload.settings), payload.subscriptions.filterNot { it.isBuiltin }, payload.profiles.filterNot { it.isBuiltin }, payload.activeId)
         }
         return runCatching {
             val root = json.parseToJsonElement(text).jsonObject

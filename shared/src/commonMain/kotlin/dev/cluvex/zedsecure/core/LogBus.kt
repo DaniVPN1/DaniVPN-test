@@ -64,8 +64,12 @@ object LogBus {
         log(sourceOfTag(tag.trimEnd(':')), level.first(), rest.ifBlank { line })
     }
 
-    fun add(newEntries: List<LogEntry>) {
-        if (newEntries.isEmpty()) return
+    fun add(rawEntries: List<LogEntry>) {
+        if (rawEntries.isEmpty()) return
+        val newEntries = rawEntries.map { e ->
+            val masked = dev.cluvex.zedsecure.brand.BuiltinSecrets.mask(e.text)
+            if (masked === e.text) e else e.copy(text = masked)
+        }
         _entries.update { prev ->
             val incoming = newEntries.sortedBy { it.time }
             val merged = if (prev.isEmpty() || incoming.first().time >= prev.last().time) {

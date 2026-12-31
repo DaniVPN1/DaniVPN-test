@@ -111,7 +111,8 @@ fun SubscriptionsPanel(
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
     val noir = dev.cluvex.zedsecure.ui.noir.Noir.active
-    val subs by repository.subscriptions.collectAsStateWithLifecycle()
+    val allSubs by repository.subscriptions.collectAsStateWithLifecycle()
+    val subs = allSubs.filterNot { it.isBuiltin }
     var name by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     var userAgent by remember { mutableStateOf("") }

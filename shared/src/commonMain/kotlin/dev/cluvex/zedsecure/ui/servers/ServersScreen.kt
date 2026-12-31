@@ -401,8 +401,8 @@ fun ServersScreen(
         it.rawPayload() != null && !it.isManagedTunnel && !it.isProxyChain &&
             !it.isCrossChain && !it.isSniSpoof && !it.isIkev2
     }
-    val crossCarriers = servers.filter { it.canCarryChain && !it.isCrossChain }
-    val crossExits = servers.filter { it.canDialThroughProxy && !it.isCrossChain }
+    val crossCarriers = servers.filter { it.canCarryChain && !it.isCrossChain && !it.isBuiltin }
+    val crossExits = servers.filter { it.canDialThroughProxy && !it.isCrossChain && !it.isBuiltin }
 
     val udpMismatchTemplate = stringResource(Res.string.crosschain_udp_unsupported)
     val crossPairError: (VpnProfile, VpnProfile) -> String? = { inner, outer ->
@@ -1253,9 +1253,9 @@ fun ServersScreen(
                         qrTarget = runCatching { repository.shareLinkOf(profile) }.getOrNull()
                             ?.let { profile.name to it }
                     }
-                    val onRename = { renameTarget = profile }
-                    val onEdit = { editTarget = profile }
-                    val onMoveGroup = { moveTarget = profile }
+                    val onRename = { if (!profile.isBuiltin) renameTarget = profile }
+                    val onEdit = { if (!profile.isBuiltin) editTarget = profile }
+                    val onMoveGroup = { if (!profile.isBuiltin) moveTarget = profile }
                     val onPingTcp: () -> Unit = {
                         scope.launch(kotlinx.coroutines.Dispatchers.Default) {
                             repository.clearPings(listOf(profile.id), persist = false)
