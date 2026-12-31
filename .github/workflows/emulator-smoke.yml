@@ -1,0 +1,65 @@
+name: emulator-smoke
+
+# Boots an x86_64 emulator (Android 11+ images translate ARM code), installs a release APK
+# (from a GitHub Release tag or an android-release run's artifact), launches it, and uploads logcat + screenshot.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to test (used when run_id is empty)"
+        default: "v1.0.0-test"
+      run_id:
+        description: "android-release run id whose android-apks artifact to test"
+        default: ""
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 30]
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Fetch APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          mkdir apk
+          if [ -n "${{ inputs.run_id }}" ]; then
+            gh run download "${{ inputs.run_id }}" --repo "$GITHUB_REPOSITORY" -n android-apks -D apk
+          else
+            gh release download "${{ inputs.tag }}" --repo "$GITHUB_REPOSITORY" -p '*.apk' -D apk
+          fi
+          ls -l apk
+          cp "$(ls apk/*universal-arm.apk | head -1)" app.apk
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          force-avd-creation: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          disable-animations: true
+          script: bash -c 'adb logcat -c; adb install -r -g app.apk > install.txt 2>&1; cat install.txt; adb shell monkey -p com.danivpn.app -c android.intent.category.LAUNCHER 1; sleep 25; adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|ResumedActivity" > resumed.txt || true; cat resumed.txt; adb exec-out screencap -p > screenshot.png; adb logcat -d -v threadtime > logcat-full.txt; grep -E "AndroidRuntime|FATAL|System.err|DaniVPN|danivpn|zedsecure|DEBUG|libc|linker|UnsatisfiedLink" logcat-full.txt > logcat-crash.txt || true; head -c 20000 logcat-crash.txt'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-api${{ matrix.api }}
+          path: |
+            install.txt
+            resumed.txt
+            screenshot.png
+            logcat-full.txt
+            logcat-crash.txt
