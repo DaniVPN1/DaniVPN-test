@@ -225,6 +225,8 @@ internal fun NoirHome(
     originCode: String? = null,
     onRefreshPing: () -> Unit = {},
     onShowSites: (() -> Unit)? = null,
+    globeCountry: String? = null,
+    connectedCountry: String? = null,
 ) {
     val look = LocalNoirLook.current
     val c = look.colors
@@ -361,7 +363,7 @@ internal fun NoirHome(
                         on = live,
                         connecting = connecting,
                         glowColors = glowColors,
-                        exitCode = exitCode,
+                        exitCode = globeCountry ?: exitCode,
                         originCode = originCode?.takeIf { it.isNotBlank() }
                             ?: info.countryCode?.takeIf { !live && !connecting && !info.underVpn && !info.loading }
                             ?: homeCountry,
@@ -388,6 +390,15 @@ internal fun NoirHome(
                             elapsedSeconds = ui.elapsedSeconds,
                             animate = animate,
                             onPing = onRefreshPing,
+                        )
+                        dev.cluvex.zedsecure.brand.DaniConnectedCountryBadge(
+                            code = connectedCountry,
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(12.dp)
+                                .widthIn(max = 230.dp),
+                            container = Color.Black.copy(alpha = 0.5f),
+                            content = c.text,
                         )
                     }
                     val fault = if (live) info.fault else null

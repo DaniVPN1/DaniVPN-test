@@ -22,7 +22,7 @@ class CrashReportActivity : Activity() {
         val pad = (16 * resources.displayMetrics.density).toInt()
 
         val title = TextView(this).apply {
-            text = "Dani VPN stopped unexpectedly / برنامه با خطا متوقف شد"
+            text = "Dan.vpn stopped unexpectedly / برنامه با خطا متوقف شد"
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
             setTextColor(Color.WHITE)
@@ -43,7 +43,7 @@ class CrashReportActivity : Activity() {
             text = "Copy / کپی"
             setOnClickListener {
                 val cm = getSystemService(ClipboardManager::class.java)
-                cm?.setPrimaryClip(ClipData.newPlainText("Dani VPN crash", report))
+                cm?.setPrimaryClip(ClipData.newPlainText("Dan.vpn crash", report))
                 Toast.makeText(this@CrashReportActivity, "Copied", Toast.LENGTH_SHORT).show()
             }
         }
@@ -52,7 +52,7 @@ class CrashReportActivity : Activity() {
             setOnClickListener {
                 runCatching {
                     startActivity(Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report), "Dani VPN crash",
+                        Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report), "Dan.vpn crash",
                     ))
                 }
             }

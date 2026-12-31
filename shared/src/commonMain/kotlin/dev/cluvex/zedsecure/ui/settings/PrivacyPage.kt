@@ -28,7 +28,6 @@ import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val POLICY_URL = dev.cluvex.zedsecure.brand.BrandConfig.REPO_URL + "/blob/main/PRIVACY.md"
 
 @Composable
 fun PrivacyPage(
@@ -102,38 +101,6 @@ fun PrivacyPage(
                 stringResource(Res.string.privacy_limits_title),
                 stringResource(Res.string.privacy_limits_body),
             )
-        }
-
-        Spacer(Modifier.height(14.dp))
-
-        Surface(
-            shape = MaterialTheme.shapes.largeIncreased,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .clickable { platform.openUri(POLICY_URL) },
-        ) {
-            Row(
-                Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(Res.drawable.ic_description), contentDescription = null)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(Res.string.privacy_read_full),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text(
-                        stringResource(Res.string.privacy_read_full_sub),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Icon(painterResource(Res.drawable.ic_chevron_right), contentDescription = null)
-            }
         }
 
         Spacer(Modifier.height(16.dp))

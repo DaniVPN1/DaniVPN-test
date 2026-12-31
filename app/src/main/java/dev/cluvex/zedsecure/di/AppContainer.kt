@@ -18,6 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import libv2ray.Libv2ray
 
@@ -116,7 +118,7 @@ class AppContainer(context: Context) {
                 }
         }
 
-        // Dani VPN: the operator's locked "Dani VPN" group (bundled + BrandConfig subscriptions).
+        // Dan.vpn: the operator's locked "Dan.vpn" group (bundled + BrandConfig subscriptions).
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 val builtin = try {
@@ -132,6 +134,25 @@ class AppContainer(context: Context) {
                     delayUrl = settingsRepository.settings.value.delayTestUrl,
                 )
             }
+        }
+
+        // Dan.vpn: the operator's free configs group (free_configs.json), synced on launch.
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                settingsRepository.settings
+                    .map { s -> freeGroupNameFor(s.language) }
+                    .distinctUntilChanged()
+                    .collect { name ->
+                        configRepository.freeGroupName = name
+                        if (configRepository.subscriptions.value.any { it.id == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID }) {
+                            configRepository.renameSubscription(dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID, name)
+                        }
+                    }
+            }
+        }
+        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            kotlinx.coroutines.delay(3_000)
+            runCatching { configRepository.syncFreeConfigs(force = true) }
         }
 
         scope.launch {
@@ -153,6 +174,7 @@ class AppContainer(context: Context) {
                     settingsRepository.update { it.copy(successfulConnections = it.successfulConnections + 1) }
                     scope.launch {
                         kotlinx.coroutines.delay(SUBSCRIPTION_AFTER_CONNECT_MS)
+                        runCatching { configRepository.syncFreeConfigs() }
                         runCatching {
                             dev.cluvex.zedsecure.data.config.SubscriptionAutoUpdate
                                 .runDue(configRepository, settingsRepository.settings.value)
@@ -220,5 +242,14 @@ private class TrafficAccountant(
                 }
             }
         }
+    }
+}
+
+private fun freeGroupNameFor(language: dev.cluvex.zedsecure.domain.model.AppLanguage): String {
+    val tag = language.tag ?: java.util.Locale.getDefault().language
+    return when (tag) {
+        "ru" -> "Бесплатные конфиги"
+        "en", "es", "zh" -> "Free configs"
+        else -> "کانفیگ‌های رایگان"
     }
 }

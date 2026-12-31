@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dani_renew">Продлить</string>
+    <string name="dani_support">Поддержка</string>
+    <string name="dani_channel">Канал</string>
+    <string name="dani_sub_title">Ваша подписка</string>
+    <string name="dani_sub_days_left">Осталось дней: %1$d</string>
+    <string name="dani_sub_today">Заканчивается сегодня</string>
+    <string name="dani_sub_expired">Истекла</string>
+    <string name="dani_sub_unlimited_time">Без срока</string>
+    <string name="dani_sub_data_left">Осталось %1$s</string>
+    <string name="dani_sub_unlimited_data">Безлимитный трафик</string>
+    <string name="dani_sub_used_of">Использовано %1$s из %2$s</string>
+    <string name="dani_sub_sheet_body">Продлите тариф или получите помощь в нашем Telegram-боте. Новости и обновления публикуются в канале.</string>
+    <string name="dani_sub_warn">Подписка заканчивается. Продлите её, чтобы оставаться на связи.</string>
+    <string name="dani_add_subscription">Добавить ссылку подписки</string>
+    <string name="dani_add_ovpn">Файл OpenVPN (.ovpn)</string>
+    <string name="dani_filter_all">Все</string>
+    <string name="dani_filter_others">Другие</string>
+    <string name="dani_builtin_group">Dan.vpn</string>
+    <string name="dani_builtin_locked">Серверы Dan.vpn нельзя изменять, отправлять или удалять.</string>
+    <string name="dani_announce_close">Закрыть</string>
+    <string name="dani_announce_open">Открыть</string>
+    <string name="noir_customize_accent_neon">Неоновый фиолетовый</string>
+    <string name="noir_customize_accent_cyan">Бирюзовый</string>
+    <string name="noir_customize_ground_navy">Тёмно-синий</string>
+    <string name="dani_licenses">Лицензии открытого ПО</string>
+    <string name="dani_connected_to">Подключено: %1$s</string>
+</resources>

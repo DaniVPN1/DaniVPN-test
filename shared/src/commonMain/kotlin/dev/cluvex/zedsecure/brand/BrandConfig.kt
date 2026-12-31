@@ -4,13 +4,13 @@ import dev.cluvex.zedsecure.platform.AppInfo
 import dev.cluvex.zedsecure.platform.currentTimeMillis
 
 /**
- * Every Dani VPN brand constant lives here.
+ * Every Dan.vpn brand constant lives here.
  *
  * To switch from the test repository to the main release, change [REPO_SLUG] only:
  * the in-app update checker and the announcement feed both follow it.
  */
 object BrandConfig {
-    const val APP_NAME = "Dani VPN"
+    const val APP_NAME = "Dan.vpn"
 
     /** GitHub "owner/repo" that hosts releases and announcement.json. */
     const val REPO_SLUG = "DaniVPN1/DaniVPN-test"
@@ -25,21 +25,19 @@ object BrandConfig {
     const val SUPPORT_URL = BOT_URL
     const val CHANNEL_URL = "https://t.me/V2RayConfing7"
 
-    /** AGPL-3.0 credit shown (small) in About. */
-    const val UPSTREAM_NAME = "ZedSecure"
-    const val UPSTREAM_URL = "https://github.com/CluvexStudio/ZedSecure"
-    const val SOURCE_URL = REPO_URL
-    const val LICENSE_URL = "$REPO_URL/blob/main/LICENSE"
+    /** Free configs group, edited from docs/configs/ (GitHub Pages admin). Never shown in the UI. */
+    const val FREE_CONFIGS_URL = "https://raw.githubusercontent.com/$REPO_SLUG/main/free_configs.json"
+    const val FREE_GROUP_ID = "dani-free-configs"
 
     /** Group name the operator's own (locked) servers are shown under. */
-    const val BUILTIN_GROUP_NAME = "Dani VPN"
+    const val BUILTIN_GROUP_NAME = "Dan.vpn"
     const val BUILTIN_ID_PREFIX = "builtin-"
     const val BUILTIN_SUBSCRIPTION_PREFIX = "builtin-sub-"
     const val BUILTIN_ASSETS_SUBSCRIPTION_ID = "builtin-assets"
 
     /**
      * Operator subscription links, added on first launch, refreshed automatically,
-     * shown as the locked "Dani VPN" group. Users cannot see, share, edit or delete them.
+     * shown as the locked "Dan.vpn" group. Users cannot see, share, edit or delete them.
      */
     val BUILTIN_SUBSCRIPTIONS: List<String> = listOf()
 

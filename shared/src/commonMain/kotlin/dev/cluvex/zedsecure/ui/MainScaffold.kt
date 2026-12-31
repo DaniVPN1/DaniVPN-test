@@ -395,6 +395,13 @@ fun MainScaffold(
                             subscription = p.subscriptionId.ifBlank { p.autoSelectSettings()?.subscriptionId.orEmpty() }
                                 .takeIf { it.isNotBlank() }
                                 ?.let { id -> subscriptions.firstOrNull { it.id == id } },
+                            flagCode = runCatching {
+                                val member = autoSession
+                                    ?.takeIf { p.isAutoSelect && it.profileId == p.id }
+                                    ?.selectedProfileId
+                                    ?.let { id -> profiles.firstOrNull { it.id == id } }
+                                dev.cluvex.zedsecure.domain.config.ProfileCountry.forGlobe(member ?: p)
+                            }.getOrNull(),
                         )
                     },
                     bentoPicks = androidx.compose.runtime.remember(profiles, activeId, settings.detectServerLocation) {

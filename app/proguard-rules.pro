@@ -62,7 +62,7 @@
 -keep class com.google.zxing.RGBLuminanceSource { *; }
 -keep class com.google.zxing.common.HybridBinarizer { *; }
 
-# --- Dani VPN: WorkManager / Room (v1.0.0-test crashed at launch: R8 stripped
+# --- Dan.vpn: WorkManager / Room (v1.0.0-test crashed at launch: R8 stripped
 # androidx.work.impl.WorkDatabase_Impl.<init>(), which Room instantiates by reflection
 # from androidx.startup's WorkManagerInitializer -> NoSuchMethodException).
 -keep class * extends androidx.room.RoomDatabase { <init>(); }

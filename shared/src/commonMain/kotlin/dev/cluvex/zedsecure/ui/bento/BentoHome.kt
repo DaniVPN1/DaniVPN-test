@@ -122,6 +122,8 @@ data class BentoActiveServer(
     val engine: String,
     val locked: Boolean,
     val subscription: dev.cluvex.zedsecure.domain.config.Subscription? = null,
+    /** Dan.vpn: country of the config itself (flag/code/name), for the home globe and flag badge. */
+    val flagCode: String? = null,
 )
 
 @Immutable

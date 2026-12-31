@@ -62,7 +62,7 @@ class DaniExpiryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker
 
             val fa = Locale.getDefault().language == "fa" ||
                 ctx.resources.configuration.locales.get(0)?.language == "fa"
-            val title = if (fa) "اشتراک Dani VPN رو به پایان است" else "Your Dani VPN plan is running out"
+            val title = if (fa) "اشتراک Dan.vpn رو به پایان است" else "Your Dan.vpn plan is running out"
             val days = status.daysLeft
             val body = when {
                 status.expired -> if (fa) "اشتراک شما تمام شده است. برای تمدید بزنید." else "Your subscription has ended. Tap to renew."

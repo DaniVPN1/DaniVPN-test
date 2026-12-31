@@ -39,7 +39,7 @@ data class NoirPrefs(
     val glow: Boolean = true,
     val glowStrength: Float = 0.6f,
     val flagGlow: Boolean = true,
-    @SerialName("heroKind") val hero: NoirHero = NoirHero.Glow,
+    @SerialName("heroKindV2") val hero: NoirHero = NoirHero.Globe,
     val stars: Boolean = true,
     val arrivalFlash: Boolean = true,
     val board: NoirBoard = NoirBoard.Flap,

@@ -1,6 +1,6 @@
-# Built-in "Dani VPN" servers
+# Built-in "Dan.vpn" servers
 
-Files in this folder are imported on every launch into the locked **Dani VPN** group
+Files in this folder are imported on every launch into the locked **Dan.vpn** group
 (users cannot edit, delete, share or export them).
 
 * `*.ovpn` – OpenVPN profiles. The display name is the file name without `.ovpn`

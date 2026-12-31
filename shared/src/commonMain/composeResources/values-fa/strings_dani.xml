@@ -17,11 +17,13 @@
     <string name="dani_add_ovpn">فایل OpenVPN (‎.ovpn‎)</string>
     <string name="dani_filter_all">همه</string>
     <string name="dani_filter_others">سایر</string>
-    <string name="dani_builtin_group">Dani VPN</string>
-    <string name="dani_builtin_locked">سرورهای Dani VPN قابل ویرایش، اشتراک‌گذاری یا حذف نیستند.</string>
+    <string name="dani_builtin_group">Dan.vpn</string>
+    <string name="dani_builtin_locked">سرورهای Dan.vpn قابل ویرایش، اشتراک‌گذاری یا حذف نیستند.</string>
     <string name="dani_announce_close">بستن</string>
     <string name="dani_announce_open">باز کردن</string>
     <string name="noir_customize_accent_neon">بنفش نئونی</string>
     <string name="noir_customize_accent_cyan">فیروزه‌ای</string>
     <string name="noir_customize_ground_navy">سرمه‌ای</string>
+    <string name="dani_licenses">مجوزهای متن‌باز</string>
+    <string name="dani_connected_to">متصل به %1$s</string>
 </resources>

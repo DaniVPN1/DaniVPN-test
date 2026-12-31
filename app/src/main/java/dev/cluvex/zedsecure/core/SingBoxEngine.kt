@@ -295,7 +295,7 @@ class SingBoxEngine(
     private fun openTunInterface(options: TunOptions): Int {
         if (VpnService.prepare(service) != null) throw IOException("the VPN permission was revoked")
         val builder = service.Builder()
-            .setSession(session.ifBlank { "Dani VPN" })
+            .setSession(session.ifBlank { "Dan.vpn" })
             .setMtu(options.mtu)
 
         options.inet4Address.forEach { builder.addAddress(it.address(), it.prefix()) }

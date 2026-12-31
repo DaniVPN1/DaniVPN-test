@@ -256,12 +256,16 @@ internal fun DrawScope.drawNoirGlobe(
         }
     }
     val exit = exitCode?.uppercase()?.let { dots?.anchors?.get(it) }
-    val origin = originCode?.uppercase()?.let { dots?.anchors?.get(it) }
+    // Dan.vpn: idle (disconnected) shows the plain globe: no home marker, no arc, no pin.
+    val busy = on || connecting
+    val origin = if (busy) originCode?.uppercase()?.let { dots?.anchors?.get(it) } else null
     val ease = if (live) 1f - exp(-dt * 2.4f) else 1f
     if ((on || connecting) && exit != null) {
-        val mx = (origin?.get(0) ?: 0f) + exit[0]
-        val my = (origin?.get(1) ?: 0f) + exit[1]
-        val mz = (origin?.get(2) ?: 0f) + exit[2]
+        // Connected: center on the server's country (a little toward home so the arc shows).
+        val wo = if (on) 0.3f else 1f
+        val mx = (origin?.get(0) ?: 0f) * wo + exit[0]
+        val my = (origin?.get(1) ?: 0f) * wo + exit[1]
+        val mz = (origin?.get(2) ?: 0f) * wo + exit[2]
         val len = max(1e-4f, sqrt(mx * mx + my * my + mz * mz))
         val sway = if (live) sin(t.toFloat() * 0.25f) * 0.06f else 0f
         val targetLon = atan2(mx, mz) + sway
@@ -323,7 +327,7 @@ internal fun DrawScope.drawNoirGlobe(
 
     if (dots != null) {
         val exitIdx = exitCode?.uppercase()?.let { dots.index[it] } ?: -1
-        val homeIdx = originCode?.uppercase()?.let { dots.index[it] } ?: -1
+        val homeIdx = if (busy) originCode?.uppercase()?.let { dots.index[it] } ?: -1 else -1
         val dim = lerp(ink, Color(0xFF8A8A84), 0.4f)
         val unitPx = density
         for (i in dots.x.indices) {
@@ -419,6 +423,28 @@ internal fun DrawScope.drawNoirGlobe(
                 )
             }
             drawCircle(accent, radius = 3.6f * density, center = Offset(p[0], p[1]))
+            // Glowing map pin on the connected country.
+            val halo = 22f * density
+            drawCircle(
+                Brush.radialGradient(
+                    0f to accent.copy(alpha = 0.55f * lit),
+                    1f to Color.Transparent,
+                    center = Offset(p[0], p[1]),
+                    radius = halo,
+                ),
+                radius = halo,
+                center = Offset(p[0], p[1]),
+            )
+            val bob = if (live) sin(t.toFloat() * 2.2f) * 1.5f * density else 0f
+            val head = Offset(p[0], p[1] - 16f * density + bob)
+            drawLine(accent.copy(alpha = 0.9f * lit), Offset(p[0], p[1]), head, strokeWidth = 2f * density, cap = StrokeCap.Round)
+            drawCircle(
+                Brush.radialGradient(0f to Color.White.copy(alpha = 0.9f * lit), 1f to accent.copy(alpha = 0f), center = head, radius = 12f * density),
+                radius = 12f * density,
+                center = head,
+            )
+            drawCircle(accent.copy(alpha = lit), radius = 5.5f * density, center = head)
+            drawCircle(Color.White.copy(alpha = lit), radius = 2.2f * density, center = head)
         }
     }
 }

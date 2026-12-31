@@ -28,7 +28,7 @@ object GitHubReleases {
 
     const val LATEST_URL = "$PROJECT_URL/releases/latest"
 
-    // Dani VPN ships pre-releases too, so read the newest release of any kind.
+    // Dan.vpn ships pre-releases too, so read the newest release of any kind.
     const val LATEST_API = "https://api.github.com/repos/$REPO/releases?per_page=1"
 }
 

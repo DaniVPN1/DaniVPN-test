@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="104" alt="Dani VPN">
+  <img src="docs/assets/icon.png" width="104" alt="Dan.vpn">
 </p>
 
-<h1 align="center">Dani VPN</h1>
+<h1 align="center">Dan.vpn</h1>
 
 <p align="center">A fast, simple VPN client for Android, built for users in Iran.</p>
 
 <p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a></p>
 
-## What is Dani VPN?
+## What is Dan.vpn?
 
-Dani VPN is an Android VPN / proxy client. It ships with the operator's **Dani VPN** server group
+Dan.vpn is an Android VPN / proxy client. It ships with the operator's **Dan.vpn** server group
 built in (one tap to connect, the fastest server is picked automatically), and it also imports your
 own configs: VLESS, VMess, Trojan, Shadowsocks, Hysteria2, WireGuard and OpenVPN (`.ovpn`), plus
 subscription links.
 
 ## Features
 
-- Built-in, locked **Dani VPN** server group with automatic ping and fastest-server selection
+- Built-in, locked **Dan.vpn** server group with automatic ping and fastest-server selection
 - Import share links, subscriptions, Xray / sing-box JSON, multiple `.ovpn` files at once, and QR codes
 - Subscription status on the home screen: days and data left (from the `subscription-userinfo` header),
   turning yellow and red as the plan runs out, with one tap to renew, get support or open the channel
@@ -25,7 +25,9 @@ subscription links.
 - In-app announcements from the operator
 - Protocol filter in the server list
 - Iranian sites go direct by default (split routing)
-- Noir design by default, with Glass, Bento, Pixel and Classic styles; English and Persian
+- Free configs group, updated by the operator for everyone
+- The home globe turns to the country you are connected to, with its flag
+- Noir design by default, with Glass, Bento, Pixel and Classic styles; English, Persian and Russian
 
 ## Download
 
@@ -50,10 +52,8 @@ Builds run in GitHub Actions (`.github/workflows/android-release.yml`): push a `
 workflow manually. Signing keys and the built-in server list are provided as repository secrets and
 are never committed.
 
-## Credits and license
+## License
 
-Dani VPN is a fork of **[ZedSecure](https://github.com/CluvexStudio/ZedSecure)** by **CluvexStudio**,
-and is distributed under the same license, the **GNU Affero General Public License v3.0**
-(see [LICENSE](LICENSE)). The original copyright and third-party notices are kept in
-[COPYRIGHT](COPYRIGHT) and [NOTICE](NOTICE). The complete source code of this fork is available in
-this repository.
+Dan.vpn is free software, distributed under the **GNU Affero General Public License v3.0**
+(see [LICENSE](LICENSE)). Copyright and third-party notices are kept in [COPYRIGHT](COPYRIGHT) and
+[NOTICE](NOTICE).

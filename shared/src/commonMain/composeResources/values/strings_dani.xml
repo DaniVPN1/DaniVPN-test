@@ -17,11 +17,13 @@
     <string name="dani_add_ovpn">OpenVPN file (.ovpn)</string>
     <string name="dani_filter_all">All</string>
     <string name="dani_filter_others">Others</string>
-    <string name="dani_builtin_group">Dani VPN</string>
-    <string name="dani_builtin_locked">Dani VPN servers cannot be edited, shared or deleted.</string>
+    <string name="dani_builtin_group">Dan.vpn</string>
+    <string name="dani_builtin_locked">Dan.vpn servers cannot be edited, shared or deleted.</string>
     <string name="dani_announce_close">Close</string>
     <string name="dani_announce_open">Open</string>
     <string name="noir_customize_accent_neon">Neon purple</string>
     <string name="noir_customize_accent_cyan">Cyan</string>
     <string name="noir_customize_ground_navy">Navy</string>
+    <string name="dani_licenses">Open-source licenses</string>
+    <string name="dani_connected_to">Connected to %1$s</string>
 </resources>

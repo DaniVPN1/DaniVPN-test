@@ -212,7 +212,7 @@ data class VpnProfile(
     fun crossChainSettings(): Pair<String, String>? =
         (source as? ProfileSource.CrossChain)?.let { it.innerId to it.outerId }
 
-    /** Operator ("Dani VPN") servers: never editable, deletable or shareable. */
+    /** Operator ("Dan.vpn") servers: never editable, deletable or shareable. */
     val isBuiltin: Boolean get() = subscriptionId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)
 
     val isEditable: Boolean get() = !isLocked && !isBuiltin

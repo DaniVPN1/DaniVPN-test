@@ -63,6 +63,6 @@ __pycache__/
 /ios/Config/Local.xcconfig
 /ios/build/
 
-# Dani VPN: operator servers are injected by CI from an Actions secret, never committed.
+# Dan.vpn: operator servers are injected by CI from an Actions secret, never committed.
 /app/src/main/assets/builtin/*.ovpn
 /app/src/main/assets/builtin/servers.bin

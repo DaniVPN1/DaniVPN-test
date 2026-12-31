@@ -88,7 +88,7 @@ import dev.cluvex.zedsecure.ui.platform.appVerticalScroll
 enum class SettingsPage {
     Root, Ui, Vpn, Core, Routing, PerApp, Mux, Fragment, Observatory, Advanced, Mode, Assets, SingBox,
     DnsProtocols, Tor, TorBridges, Ssh, Support, SpeedTest, Map, Privacy, Monitor, Ai, AiChat, NavBar, DnsScanner, About,
-    NoirStyle,
+    NoirStyle, Licenses,
 }
 
 @Composable
@@ -147,6 +147,7 @@ fun SettingsScreen(
             page == SettingsPage.TorBridges -> page = SettingsPage.Tor
             page == SettingsPage.NavBar -> page = SettingsPage.Ui
             page == SettingsPage.NoirStyle -> page = noirFrom
+            page == SettingsPage.Licenses -> page = SettingsPage.About
             else -> {
                 deepLinked = false
                 page = SettingsPage.Root
@@ -267,7 +268,8 @@ fun SettingsScreen(
             SettingsPage.PerApp -> PerAppProxyScreen(settings, contentPadding, onUpdate, modifier)
             SettingsPage.Assets -> AssetsScreen(settings, contentPadding, modifier, onUpdate)
             SettingsPage.DnsProtocols -> DnsProtocolsPage(settings, contentPadding, modifier, onUpdate) { page = SettingsPage.DnsScanner }
-            SettingsPage.About -> AboutPage(contentPadding, modifier)
+            SettingsPage.About -> AboutPage(contentPadding, modifier) { page = SettingsPage.Licenses }
+            SettingsPage.Licenses -> LicensesPage(contentPadding, modifier)
             SettingsPage.DnsScanner -> DnsScannerPage(
                 contentPadding,
                 modifier,
@@ -355,7 +357,7 @@ private fun Modifier.statusBarScrim(color: androidx.compose.ui.graphics.Color, h
 
 private fun pageDepth(page: SettingsPage): Int = when (page) {
     SettingsPage.Root -> 0
-    SettingsPage.TorBridges, SettingsPage.NavBar, SettingsPage.NoirStyle -> 2
+    SettingsPage.TorBridges, SettingsPage.NavBar, SettingsPage.NoirStyle, SettingsPage.Licenses -> 2
     else -> 1
 }
 
@@ -551,11 +553,6 @@ private fun RootPage(
                 },
             ) { if (!checking) { checking = true; checkTrigger++ } }
             SettingsMenuRow(
-                stringResource(if (fromPlay) Res.string.rate_title else Res.string.rate_title_github),
-                stringResource(if (fromPlay) Res.string.rate_summary else Res.string.rate_summary_github),
-                art = SettingsArts.Rate,
-            ) { platform.openStorePage() }
-            SettingsMenuRow(
                 stringResource(Res.string.privacy_title),
                 stringResource(Res.string.privacy_settings_sub),
                 art = SettingsArts.Privacy,
@@ -653,12 +650,6 @@ private fun GlassRoot(
                 emptyList(),
                 busy = checking,
             ) { if (!checking) { checking = true; checkTrigger++ } },
-            GlassEntry(
-                stringResource(if (fromPlay) Res.string.rate_title else Res.string.rate_title_github),
-                null,
-                SettingsArts.Rate,
-                emptyList(),
-            ) { platform.openStorePage() },
             GlassEntry(stringResource(Res.string.privacy_title), null, SettingsArts.Privacy, listOf(stringResource(Res.string.privacy_settings_sub))) { onOpen(SettingsPage.Privacy) },
             GlassEntry(stringResource(Res.string.settings_about), AppInfo.versionName, SettingsArts.About, emptyList()) { onAbout() },
         ),
@@ -1054,12 +1045,6 @@ private fun BentoRoot(
             },
             art = SettingsArts.Update,
         ) { if (!checking) { checking = true; checkTrigger++ } })
-        add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
-            key = "rate",
-            title = stringResource(if (fromPlay) Res.string.rate_title else Res.string.rate_title_github),
-            summary = stringResource(if (fromPlay) Res.string.rate_summary else Res.string.rate_summary_github),
-            art = SettingsArts.Rate,
-        ) { platform.openStorePage() })
         add(dev.cluvex.zedsecure.ui.bento.BentoHubEntry(
             key = "privacy",
             title = stringResource(Res.string.privacy_title),

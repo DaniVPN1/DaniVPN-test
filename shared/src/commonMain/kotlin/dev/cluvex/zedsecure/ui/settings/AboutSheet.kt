@@ -17,6 +17,8 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,12 +46,9 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val CHANNEL_URL = dev.cluvex.zedsecure.brand.BrandConfig.CHANNEL_URL
 private const val BOT_URL = dev.cluvex.zedsecure.brand.BrandConfig.BOT_URL
-private const val APP_SOURCE_URL = dev.cluvex.zedsecure.brand.BrandConfig.SOURCE_URL
-private const val LICENSE_URL = dev.cluvex.zedsecure.brand.BrandConfig.LICENSE_URL
-private const val UPSTREAM_URL = dev.cluvex.zedsecure.brand.BrandConfig.UPSTREAM_URL
 
 @Composable
-internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
+internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier, onLicenses: () -> Unit = {}) {
     val platform = LocalPlatform.current
     SettingsPageScaffold(
         title = stringResource(Res.string.settings_about),
@@ -70,25 +69,13 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
                 art = SettingsArts.Telegram,
             ) { platform.openUri(BOT_URL) }
         }
-        SettingsGroup(stringResource(Res.string.about_source_title)) {
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_source_app),
-                subtitle = APP_SOURCE_URL.removePrefix("https://"),
-                art = SettingsArts.AppSource,
-            ) { platform.openUri(APP_SOURCE_URL) }
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_license),
-                subtitle = "AGPL-3.0",
-                art = SettingsArts.License,
-            ) { platform.openUri(LICENSE_URL) }
-        }
-        AboutFootnote(stringResource(Res.string.about_source_body))
-        AboutCredit { platform.openUri(UPSTREAM_URL) }
+        AboutLicensesLink(stringResource(Res.string.dani_licenses), onLicenses)
     }
 }
 
+/** Small, plain "Licenses" entry at the bottom of About (AGPL-3.0 notices). */
 @Composable
-private fun AboutCredit(onClick: () -> Unit) {
+private fun AboutLicensesLink(label: String, onClick: () -> Unit) {
     val color = when {
         dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.Noir.colors.text3
         Glass.active -> Glass.colors.label3
@@ -96,15 +83,60 @@ private fun AboutCredit(onClick: () -> Unit) {
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(
-        "Based on ZedSecure (AGPL-3.0)",
-        style = MaterialTheme.typography.labelSmall,
-        color = color.copy(alpha = 0.8f),
+        label,
+        style = MaterialTheme.typography.labelMedium,
+        color = color.copy(alpha = 0.85f),
         textAlign = TextAlign.Center,
         modifier = Modifier
             .fillMaxWidth()
+            .padding(top = 8.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 32.dp, vertical = 12.dp),
+            .padding(horizontal = 32.dp, vertical = 14.dp),
     )
+}
+
+/** Plain screen with the original copyright notice and the AGPL-3.0 text. */
+@Composable
+internal fun LicensesPage(contentPadding: PaddingValues, modifier: Modifier) {
+    var copyright by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    var license by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        copyright = runCatching { Res.readBytes("files/legal/COPYRIGHT.txt").decodeToString() }.getOrDefault("")
+        license = runCatching { Res.readBytes("files/legal/LICENSE.txt").decodeToString() }.getOrDefault("")
+    }
+    val color = when {
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.Noir.colors.text2
+        Glass.active -> Glass.colors.label2
+        Bento.active -> Bento.colors.ink
+        else -> MaterialTheme.colorScheme.onSurface
+    }
+    SettingsPageScaffold(
+        title = stringResource(Res.string.dani_licenses),
+        contentPadding = contentPadding,
+        modifier = modifier,
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+        ) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+                Text(
+                    copyright.trim() + "\n\nDan.vpn is a modified version of the program above, distributed under the same license.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = color,
+                )
+                Box(Modifier.size(18.dp))
+                Text(
+                    license,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                        fontSize = 10.sp,
+                        lineHeight = 13.sp,
+                    ),
+                    color = color.copy(alpha = 0.85f),
+                )
+            }
+        }
+    }
 }
 
 @Composable

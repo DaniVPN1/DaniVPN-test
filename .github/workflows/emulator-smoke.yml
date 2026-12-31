@@ -66,6 +66,7 @@ jobs:
       matrix:
         api: [34, 28]
     steps:
+      - uses: actions/checkout@v4
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -94,7 +95,7 @@ jobs:
           force-avd-creation: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
-          script: bash -c 'adb logcat -c; adb install -r -g app.apk > install.txt 2>&1; cat install.txt; adb shell monkey -p com.danivpn.app -c android.intent.category.LAUNCHER 1; sleep 25; adb shell dumpsys activity activities | grep -E "ResumedActivity" > resumed.txt || true; adb shell pidof com.danivpn.app >> resumed.txt || echo "NOT RUNNING" >> resumed.txt; cat resumed.txt; adb exec-out screencap -p > screenshot.png; adb logcat -d -v threadtime > logcat-full.txt; grep -E "AndroidRuntime|FATAL|Fatal signal|System.err|DaniVPN|danivpn|zedsecure|DEBUG|ndk_translation|UnsatisfiedLink" logcat-full.txt > logcat-crash.txt || true; head -c 20000 logcat-crash.txt'
+          script: bash -c 'adb logcat -c; adb install -r -g app.apk > install.txt 2>&1; cat install.txt; adb shell monkey -p com.danivpn.app -c android.intent.category.LAUNCHER 1; sleep 25; adb shell dumpsys activity activities | grep -E "ResumedActivity" > resumed.txt || true; adb shell pidof com.danivpn.app >> resumed.txt || echo "NOT RUNNING" >> resumed.txt; cat resumed.txt; adb exec-out screencap -p > screenshot.png; adb logcat -d -v threadtime > logcat-full.txt; grep -E "AndroidRuntime|FATAL|Fatal signal|System.err|DaniVPN|danivpn|zedsecure|DEBUG|ndk_translation|UnsatisfiedLink" logcat-full.txt > logcat-crash.txt || true; head -c 20000 logcat-crash.txt; if [ "${{ matrix.api }}" = 34 ]; then adb logcat -c; timeout 900 python3 tools/emu-ui.py shots || true; adb logcat -d -v threadtime > logcat-walk.txt; grep -E "AndroidRuntime|FATAL|Fatal signal" logcat-walk.txt > walk-crash.txt || true; echo WALK-CRASH-LINES $(wc -l < walk-crash.txt); fi'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -106,3 +107,25 @@ jobs:
             screenshot.png
             logcat-full.txt
             logcat-crash.txt
+            logcat-walk.txt
+            walk-crash.txt
+            shots/
+
+  admin-page:
+    if: inputs.source == 'x86build'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Screenshot the admin pages (headless Chrome, phone size)
+        run: |
+          set -e
+          mkdir -p web
+          CH=$(command -v google-chrome || command -v chromium || command -v chromium-browser)
+          "$CH" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=412,1400 --virtual-time-budget=8000 \
+            --screenshot="$PWD/web/admin-configs.png" "file://$PWD/docs/configs/index.html#demo"
+          "$CH" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=412,1400 --virtual-time-budget=8000 \
+            --screenshot="$PWD/web/admin-announce.png" "file://$PWD/docs/announce/index.html"
+          ls -la web
+      - uses: actions/upload-artifact@v4
+        with: { name: admin-page, path: web/ }

@@ -1,6 +1,6 @@
 name: android-release
 
-# Dani VPN Android build: ARM-only APKs (arm64-v8a, armeabi-v7a + an ARM universal),
+# Dan.vpn Android build: ARM-only APKs (arm64-v8a, armeabi-v7a + an ARM universal),
 # signed with APK Signature Scheme v1 + v2 only (v3/v4 off), published to a GitHub Release.
 
 on:
@@ -56,7 +56,7 @@ jobs:
           fi
           find app/src/main/jniLibs -name '*.so' | sort
 
-      - name: Encrypt built-in Dani VPN servers into the APK assets (secret, never committed)
+      - name: Encrypt built-in Dan.vpn servers into the APK assets (secret, never committed)
         env:
           BUILTIN_OVPN_ZIP_B64: ${{ secrets.BUILTIN_OVPN_ZIP_B64 }}
         run: |
@@ -159,6 +159,6 @@ jobs:
             gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
           else
             gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --prerelease \
-              --title "Dani VPN $V" \
-              --notes "Dani VPN $V test build (ARM only, signed v1+v2). Fork of ZedSecure by CluvexStudio, AGPL-3.0. Source: https://github.com/$GITHUB_REPOSITORY"
+              --title "Dan.vpn $V" \
+              --notes "Dan.vpn $V test build (ARM only, signed v1+v2). Licensed under AGPL-3.0."
           fi

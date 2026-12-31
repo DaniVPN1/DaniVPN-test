@@ -1714,6 +1714,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     suspend fun updateDueSubscriptions(globalIntervalHours: Int): Int {
         var ok = 0
+        runCatching { syncFreeConfigs() }
         dueSubscriptions(globalIntervalHours).forEach { sub ->
             if (updateSubscription(sub.id).isSuccess) ok++
         }
@@ -1722,6 +1723,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     suspend fun updateAllSubscriptions(): Int {
         var total = 0
+        total += runCatching { syncFreeConfigs(force = true) }.getOrDefault(0)
         _subscriptions.value.filter { it.enabled }.forEach { sub ->
             updateSubscription(sub.id).onSuccess { total += it }
         }
@@ -1810,7 +1812,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             isLocked = true,
             note = meta.note.takeIf { it.isNotBlank() },
         )
-        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format Dani VPN cannot run")) {
+        when (VpnProfile.sourceOfPayload(payload) ?: throw ConfigParseException("This locked config holds a format Dan.vpn cannot run")) {
             is ProfileSource.Link, is ProfileSource.RawJson, is ProfileSource.SingBox -> profile.toXrayConfigJson()
             else -> Unit
         }
@@ -1899,7 +1901,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         return runCatching { json.decodeFromString<List<Subscription>>(raw) }.getOrDefault(emptyList())
     }
 
-    // ---- Dani VPN: operator ("built-in") servers -------------------------------------------
+    // ---- Dan.vpn: operator ("built-in") servers -------------------------------------------
 
     /** A built-in server stored encrypted at rest; decrypted in memory only to ping/connect. */
     private fun sealedBuiltin(name: String, protocol: String, payload: String, groupId: String, now: Long): VpnProfile {
@@ -1986,7 +1988,7 @@ class ConfigRepository(private val store: KeyValueStore) {
                     val info = OvpnConfig.inspect(text)
                     dev.cluvex.zedsecure.brand.BuiltinSecrets.remember(info.host)
                     val fragment = OvpnConfig.toSingBoxFragment(text, name = name.ifBlank { null })
-                    sealedBuiltin(name.ifBlank { "Dani VPN" }, "OpenVPN", fragment, groupId, now)
+                    sealedBuiltin(name.ifBlank { "Dan.vpn" }, "OpenVPN", fragment, groupId, now)
                 } else {
                     val plain = VpnProfile.fromAnyLink(link = text.trim(), id = newId(), addedAt = now, subscriptionId = groupId)
                     dev.cluvex.zedsecure.brand.BuiltinSecrets.remember(plain.address)
@@ -2002,6 +2004,97 @@ class ConfigRepository(private val store: KeyValueStore) {
         if (!activeExists()) setActive(_profiles.value.firstOrNull()?.id)
         persistProfiles()
         return placed.size
+    }
+
+    // ---- Dan.vpn: free configs group (free_configs.json, edited from docs/configs/) ----------
+
+    private val freeLock = kotlinx.coroutines.sync.Mutex()
+    private var freeLastSync = 0L
+
+    /** Display name of the free group; set by the platform from the UI language. */
+    var freeGroupName: String = "کانفیگ‌های رایگان"
+
+    /**
+     * Mirrors the operator's free config list into its own (normal, editable) group:
+     * new links are added, removed ones are dropped, unchanged ones keep their id and ping.
+     * Any network failure leaves the group as it is.
+     */
+    suspend fun syncFreeConfigs(force: Boolean = false): Int = withContext(Dispatchers.IO) {
+        val groupId = dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID
+        if (!freeLock.tryLock()) return@withContext 0
+        try {
+            val now = currentTimeMillis()
+            if (!force && now - freeLastSync < 10 * 60_000L) return@withContext 0
+            val response = runCatching {
+                fetch(dev.cluvex.zedsecure.brand.BrandConfig.FREE_CONFIGS_URL + "?t=" + (now / 60_000L), AppInfo.userAgent, quick = true)
+            }.getOrNull() ?: return@withContext 0
+            if (response.code !in 200..299) return@withContext 0
+            val root = runCatching {
+                kotlinx.serialization.json.Json.parseToJsonElement(response.body) as kotlinx.serialization.json.JsonObject
+            }.getOrNull() ?: return@withContext 0
+            val items = (root["items"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
+                val o = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+                val uri = (o["uri"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                val name = (o["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                if (uri.isEmpty()) null else name to uri
+            }
+            freeLastSync = now
+            val previous = _profiles.value.filter { it.subscriptionId == groupId }
+            if (items.isEmpty()) {
+                if (_subscriptions.value.any { it.id == groupId } || previous.isNotEmpty()) {
+                    _subscriptions.value = _subscriptions.value.filterNot { it.id == groupId }
+                    persistSubscriptions()
+                    _profiles.value = _profiles.value.filterNot { it.subscriptionId == groupId }
+                    if (!activeExists()) setActive(_profiles.value.firstOrNull()?.id)
+                    persistProfiles()
+                }
+                return@withContext 0
+            }
+            val staging = STAGING + groupId
+            _profiles.update { list -> list.filterNot { it.subscriptionId == staging } }
+            var added = 0
+            for ((name, uri) in items) {
+                val text = if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
+                    val body = runCatching { fetch(uri, null) }.getOrNull()?.takeIf { it.code in 200..299 }?.body
+                    if (body == null) {
+                        // A subscription host is unreachable: keep the group as it is and retry later.
+                        _profiles.update { list -> list.filterNot { it.subscriptionId == staging } }
+                        freeLastSync = 0L
+                        return@withContext 0
+                    }
+                    body
+                } else {
+                    uri
+                }
+                val before = _profiles.value.mapTo(HashSet()) { it.id }
+                val n = importText(text, subscriptionId = staging).getOrElse { 0 }
+                if (n > 0 && name.isNotBlank()) {
+                    val fresh = _profiles.value.filter { it.subscriptionId == staging && it.id !in before }.map { it.id }
+                    val names = fresh.mapIndexed { i, id -> id to (if (fresh.size == 1) name else "$name ${i + 1}") }.toMap()
+                    _profiles.update { list -> list.map { p -> names[p.id]?.let { p.copy(name = it) } ?: p } }
+                }
+                added += n
+            }
+            val current = _subscriptions.value
+            val existing = current.firstOrNull { it.id == groupId }
+            val group = (existing ?: Subscription(id = groupId, name = freeGroupName, url = ""))
+                .copy(name = freeGroupName, url = "", enabled = true, lastUpdated = now, serverCount = added)
+            if (existing == null) {
+                val (builtins, users) = current.partition { it.isBuiltin }
+                _subscriptions.value = builtins + group + users
+            } else {
+                _subscriptions.value = current.map { if (it.id == groupId) group else it }
+            }
+            persistSubscriptions()
+            commitStaged(groupId, staging, previous)
+            if (!activeExists()) setActive(_profiles.value.firstOrNull()?.id)
+            added
+        } catch (t: Throwable) {
+            if (t is kotlinx.coroutines.CancellationException) throw t
+            0
+        } finally {
+            freeLock.unlock()
+        }
     }
 
     companion object {

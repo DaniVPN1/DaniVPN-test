@@ -204,6 +204,11 @@ fun HomeScreen(
     val locating = live && showConnectionInfo
     val blank = remember(locating) { NetworkInfo(loading = locating, pingLoading = locating, placeLoading = locating) }
     val info = held.takeIf { it.exitKey == exitKey } ?: blank
+    val connecting = ui.state == ConnectionState.Connecting || ui.state == ConnectionState.Reconnecting
+    // Dan.vpn: country of the connected server (config flag/code/name first, then the exit IP lookup).
+    val configCountry = dev.cluvex.zedsecure.brand.daniCountryCode(bentoActive?.flagCode)
+    val connectedCountry = if (live) configCountry ?: dev.cluvex.zedsecure.brand.daniCountryCode(info.countryCode) else null
+    val globeCountry = if (live) connectedCountry else if (connecting) configCountry else null
 
     LaunchedEffect(live, exitKey, showConnectionInfo, ipApiUrl, delayTestUrl) {
         homeVm.preferredIpApiUrl = ipApiUrl.ifBlank { null }
@@ -340,6 +345,8 @@ fun HomeScreen(
                     },
                     originCode = originCode,
                     onRefreshPing = { homeVm.refreshPing() },
+                    globeCountry = globeCountry,
+                    connectedCountry = connectedCountry,
                 )
             } else {
                 PixelHome(
@@ -379,12 +386,22 @@ fun HomeScreen(
                     },
                 )
             }
-            dev.cluvex.zedsecure.brand.DaniSubscriptionLine(
+            androidx.compose.foundation.layout.Column(
                 Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = contentPadding.calculateTopPadding())
                     .onSizeChanged { danLineH = with(danDensity) { it.height.toDp() } },
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                dev.cluvex.zedsecure.brand.DaniSubscriptionLine()
+                // Styles without the globe show the connected country as a flag badge in the status area.
+                if (design != AppDesign.Noir) {
+                    dev.cluvex.zedsecure.brand.DaniConnectedCountryBadge(
+                        code = connectedCountry,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                    )
+                }
+            }
             ParticleBurst(trigger = burst)
             dev.cluvex.zedsecure.ui.easteregg.LaserBounce(
                 trigger = laser,
@@ -433,6 +450,10 @@ fun HomeScreen(
                     onShowLogs = { showLogs = true },
                 )
                 dev.cluvex.zedsecure.brand.DaniSubscriptionLine()
+                dev.cluvex.zedsecure.brand.DaniConnectedCountryBadge(
+                    code = connectedCountry,
+                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
+                )
 
                 val fault = when {
                     ui.state == ConnectionState.Error ->

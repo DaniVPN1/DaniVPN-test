@@ -173,7 +173,7 @@ class AndroidPlatform(
 
     override fun copyToClipboard(text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Dani VPN", text))
+        cm.setPrimaryClip(ClipData.newPlainText("Dan.vpn", text))
     }
 
     override fun readClipboard(): String? {
@@ -262,7 +262,7 @@ class AndroidPlatform(
 
     override val geoAssets: GeoAssets get() = GeoAssetsRepository(context)
 
-    // Dani VPN: the DNS-resolver scanner (DNS tunnels) is not bundled.
+    // Dan.vpn: the DNS-resolver scanner (DNS tunnels) is not bundled.
     override val dnsScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = null
 
     override val rootScanner: dev.cluvex.zedsecure.scan.ScanBackend? get() = null

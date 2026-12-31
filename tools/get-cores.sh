@@ -89,7 +89,7 @@ case "$TARGET" in
     jni="$ROOT/app/src/main/jniLibs"
     mkdir -p "$ROOT/app/libs" "$jni"
     cp "$(fetch zedcore zedcore.aar)" "$ROOT/app/libs/zedcore.aar"
-    # Dani VPN: ARM only; Tor (and its pluggable transports) and the DNS-resolver scanner are not bundled.
+    # Dan.vpn: ARM only; Tor (and its pluggable transports) and the DNS-resolver scanner are not bundled.
     for abi in arm64-v8a armeabi-v7a; do
       mkdir -p "$jni/$abi"
       for core in snispoof hev openconnect; do

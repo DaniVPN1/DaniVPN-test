@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Dani VPN: allowBackup is false; exclude everything anyway. -->
+<!-- Dan.vpn: allowBackup is false; exclude everything anyway. -->
 <full-backup-content>
     <exclude domain="root" path="." />
     <exclude domain="file" path="." />

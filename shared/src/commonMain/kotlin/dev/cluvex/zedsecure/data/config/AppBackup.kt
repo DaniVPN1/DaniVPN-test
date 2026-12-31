@@ -54,7 +54,7 @@ object AppBackup {
         activeId: String?,
     ): String = exportFiltered(settings, subscriptions.filterNot { it.isBuiltin }, profiles.filterNot { it.isBuiltin }, activeId)
 
-    // Dani VPN: the operator's built-in servers never leave the app.
+    // Dan.vpn: the operator's built-in servers never leave the app.
     private fun exportFiltered(
         settings: AppSettings,
         subscriptions: List<Subscription>,

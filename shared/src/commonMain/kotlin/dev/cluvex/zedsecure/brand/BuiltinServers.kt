@@ -7,7 +7,7 @@ import dev.cluvex.zedsecure.platform.KeyValueStore
 import kotlinx.coroutines.delay
 
 /**
- * Keeps the operator's locked "Dani VPN" group in sync:
+ * Keeps the operator's locked "Dan.vpn" group in sync:
  *  - bundled profiles from assets/builtin (OpenVPN files + share links),
  *  - subscription links from [BrandConfig.BUILTIN_SUBSCRIPTIONS].
  * After the first sync on a fresh install it pings the group and selects the fastest server.

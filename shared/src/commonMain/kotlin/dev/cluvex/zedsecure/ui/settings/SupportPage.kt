@@ -82,19 +82,19 @@ fun SupportPage(
             WalletCard(
                 icon = Res.drawable.ic_coin_tether,
                 label = stringResource(Res.string.support_usdt),
-                address = "TRxVSHcoADZnBfztFmFb2TQopusAwWYEVR",
-                onCopy = { platform.copyToClipboard(it); platform.toast(copied) },
-            )
-            WalletCard(
-                icon = Res.drawable.ic_coin_ton,
-                label = stringResource(Res.string.support_ton),
-                address = "UQAH75bXaaRUhZMwiF0ZujOXFDDmvLSPASKoOsWF0HNasiaM",
+                address = "TJsfpTLhu453rqvEfGLo6vfwLjM7xsJKzX",
                 onCopy = { platform.copyToClipboard(it); platform.toast(copied) },
             )
             WalletCard(
                 icon = Res.drawable.ic_coin_tron,
                 label = stringResource(Res.string.support_tron),
-                address = "TRxVSHcoADZnBfztFmFb2TQopusAwWYEVR",
+                address = "TJsfpTLhu453rqvEfGLo6vfwLjM7xsJKzX",
+                onCopy = { platform.copyToClipboard(it); platform.toast(copied) },
+            )
+            WalletCard(
+                icon = Res.drawable.ic_coin_ton,
+                label = "TON",
+                address = "UQAUXifg60P1UvO27eTyBE-y1Na_eSlULxTYzbigh8N3CyKn",
                 onCopy = { platform.copyToClipboard(it); platform.toast(copied) },
             )
         }

@@ -49,7 +49,7 @@ object CrashGuard {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
         }.getOrNull()
         val text = buildString {
-            append("Dani VPN ").append(version ?: "?").append(if (startup) " (startup crash)" else "").append('\n')
+            append("Dan.vpn ").append(version ?: "?").append(if (startup) " (startup crash)" else "").append('\n')
             append("Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(") ")
             append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n')
             append("ABIs: ").append(Build.SUPPORTED_ABIS.joinToString()).append('\n')

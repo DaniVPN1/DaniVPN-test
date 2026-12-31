@@ -311,7 +311,7 @@ class ZedVpnService : VpnService() {
         sniSpoofEdge = spoofBypassIp
         val descriptor = try {
             Builder().apply {
-                setSession(remark.ifBlank { "Dani VPN" })
+                setSession(remark.ifBlank { "Dan.vpn" })
                 setMtu(tunMtu)
 
                 addAddress(iface.ipv4Router, 30)

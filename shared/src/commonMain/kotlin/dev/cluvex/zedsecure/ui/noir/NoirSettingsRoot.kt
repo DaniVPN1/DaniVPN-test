@@ -311,12 +311,6 @@ internal fun NoirSettingsRoot(
                     }
                 },
                 NoirSettingsEntry(
-                    stringResource(if (fromPlay) Res.string.rate_title else Res.string.rate_title_github),
-                    null,
-                    SettingsArts.Rate,
-                    emptyList(),
-                ) { platform.openStorePage() },
-                NoirSettingsEntry(
                     stringResource(Res.string.privacy_title),
                     null,
                     SettingsArts.Privacy,

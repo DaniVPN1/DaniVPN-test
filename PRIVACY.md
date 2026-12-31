@@ -1,6 +1,6 @@
-# Dani VPN — Privacy
+# Dan.vpn — Privacy
 
-- Dani VPN does not collect analytics, does not show ads, and has no account system.
+- Dan.vpn does not collect analytics, does not show ads, and has no account system.
 - Your configs, subscriptions and settings are stored only on your device.
 - The app contacts: the servers you connect to; your subscription URLs (to refresh them);
   `raw.githubusercontent.com` (to read operator announcements) and `api.github.com` (to check for updates);
