@@ -11,7 +11,6 @@
     <string name="servers_add_manual">Добавить вручную</string>
     <string name="servers_add_custom">Своя конфигурация (JSON)</string>
     <string name="servers_imported">Импортировано серверов: %1$d</string>
-    <string name="servers_add_file">Из файла (.ovpn, .conf, .json, .zip)</string>
     <string name="ovpn_credentials_title">Вход OpenVPN</string>
     <string name="ovpn_credentials_body">%1$s запрашивает имя пользователя и пароль.</string>
     <string name="ovpn_username">Имя пользователя</string>
@@ -297,14 +296,12 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">Создаёт системный туннель, через который проходит трафик всех приложений. Обычный выбор.</string>
     <string name="mode_proxy_explained">Только прокси</string>
-    <string name="mode_proxy_explained_body">Запускает локальный SOCKS-прокси (и HTTP, если включён) без туннеля. Проходит трафик только приложений, направленных на порт. Работает с Xray, Psiphon, Tor, SSH, DNSTT, VayDNS и MasterDNS; sing-box, OpenConnect, IKEv2 и цепочки всегда запускаются как VPN.</string>
 
     <string name="mode_system_proxy">Системный прокси</string>
     <string name="mode_system_proxy_body">Настраивает системный прокси в GNOME, KDE, Windows или macOS. Браузеры и большинство приложений используют его, права администратора не нужны. Режим по умолчанию.</string>
     <string name="mode_socks">Только SOCKS</string>
     <string name="mode_socks_body">Открывает только локальный прокси SOCKS и HTTP на 127.0.0.1 и больше ничего не меняет. Укажите его в нужных приложениях сами.</string>
     <string name="mode_tun">TUN (VPN)</string>
-    <string name="mode_tun_body">Пропускает все приложения через виртуальный сетевой адаптер, даже те, что игнорируют системный прокси. Запрашивает права администратора один раз за запуск Dani VPN. В Windows и macOS Tor и Psiphon, а также цепочки, которые с них начинаются, по-прежнему используют системный прокси.</string>
     <string name="mode_tun_system_proxy">Также задать системный прокси</string>
     <string name="mode_tun_system_proxy_sum">Приложения, которые читают системный прокси, например Chrome, используют то же подключение, пока работает туннель. Сбрасывается при отключении.</string>
     <string name="tray_server">Сервер</string>
@@ -320,11 +317,7 @@
     <string name="group_manual">Вручную</string>
 
     <string name="about_version">Версия %1$s</string>
-    <string name="about_built_on">Построено на ядрах Xray и sing-box, вместе с Psiphon, Tor, Snowflake, obfs4, Conjure, DNSTT, VayDNS, MasterDNS, AmneziaWG, OpenVPN, OpenConnect и IKEv2.</string>
-    <string name="about_telegram">Канал в Telegram</string>
     <string name="about_github">GitHub</string>
-    <string name="about_source_title">Открытое ядро</string>
-    <string name="about_source_body">Ядро, через которое идёт ваш трафик, построено на проектах с лицензиями GPL-3.0, LGPL-3.0 и MPL-2.0. Наши изменённые исходники опубликованы, как того требуют эти лицензии.</string>
     <string name="about_source_xray">Ядро Xray с нашими правками</string>
     <string name="about_source_lib">Библиотека ядра для Android с нашими правками</string>
 
@@ -835,7 +828,6 @@
     <string name="openconnect_auth_title">Аутентификация</string>
     <string name="action_ok">OK</string>
     <string name="real_delay_note_title">О реальной задержке</string>
-    <string name="real_delay_note_body">Реальная задержка измеряется только для конфигураций которые работают на ядре Xray\nTor и Psiphon и DNS туннели и SSH и OpenConnect и IKEv2 используют собственный движок поэтому для них число не показывается\nПоэтому если рядом с сервером нет числа это не значит что сервер сломан</string>
 
     <string name="personalize_tiles_title">Плитки трафика на главном</string>
     <string name="personalize_title">Персонализация</string>
@@ -966,8 +958,6 @@
     <string name="crosschain_carrier_hint">Запускается первым. Именно его трафик видит наблюдатель в сети.</string>
     <string name="crosschain_exit">Выход</string>
     <string name="crosschain_exit_hint">Подключается к своему серверу через несущий. Трафик выходит через его сервер.</string>
-    <string name="crosschain_no_carriers">Ни один профиль не может быть несущим. Несущим могут быть только серверы Xray, Psiphon и Tor.</string>
-    <string name="crosschain_no_exits">Ни один профиль не может подключаться через другой туннель. Выходом могут быть только серверы Xray, Psiphon и Tor.</string>
     <string name="crosschain_summary">Путь трафика: устройство → %1$s → %2$s → интернет</string>
     <string name="crosschain_same_profile">Выберите два разных профиля</string>
     <string name="crosschain_psiphon_quic_note">Работая через другой туннель, Psiphon отключает свои протоколы QUIC, поскольку UDP не проходит через TCP-прокси.</string>
@@ -998,15 +988,11 @@
     <string name="speedtest_bufferbloat">Bufferbloat</string>
     <string name="speedtest_data_used">Использовано: %1$s МБ</string>
     <string name="speedtest_data_note">До %1$d МБ за один запуск</string>
-
-    <string name="add_group_import">Импорт</string>
     <string name="add_free_badge">Бесплатно</string>
-    <string name="add_free_hint">Psiphon, Tor и Cloudflare WARP бесплатны и не требуют своего сервера. Остальные способы подключаются к вашему серверу или подписке.</string>
     <string name="add_group_tunnels">Туннели</string>
     <string name="add_group_dns">DNS-туннели</string>
     <string name="add_group_vpn">Протоколы VPN</string>
     <string name="add_group_chains">Цепочки</string>
-    <string name="add_group_subscription">Подписка</string>
 
     <string name="battery_opt_title">Оптимизация батареи</string>
     <string name="battery_opt_on">Оптимизация батареи включена для Dani VPN и может разрывать туннель в фоне. Нажмите, чтобы открыть системный список и выбрать «Не оптимизировать».</string>
@@ -1090,7 +1076,6 @@
     <string name="privacy_nocollect_title">Не собирается</string>
     <string name="privacy_nocollect_body">В приложении нет библиотек аналитики, телеметрии, отчётов о сбоях, рекламы или трекинга, и нет аккаунта, по которому вас можно было бы опознать.</string>
     <string name="privacy_third_title">Дополнительные функции обращаются к третьим сторонам</string>
-    <string name="privacy_third_body">Определение местоположения, тест скорости (Cloudflare), загрузка правил маршрутизации (GitHub), проверка обновлений (страница Google Play) и выбранный вами DNS или инфраструктура Tor обращаются наружу, и каждое из них видит ваш IP-адрес.</string>
     <string name="privacy_perm_title">Список установленных приложений</string>
     <string name="privacy_perm_body">Прокси для отдельных приложений читает список установленных приложений только чтобы показать его вам. Чтение происходит на устройстве и никуда не передаётся; сохраняется лишь ваш выбор.</string>
     <string name="privacy_deviceid_title">Идентификатор устройства</string>
@@ -1428,7 +1413,6 @@
     <string name="tour_set_routing_title">Маршрутизация</string>
     <string name="tour_set_routing_body">Правила, что идёт через туннель, а что напрямую, список по приложениям и файлы geoip и geosite, по которым сверяются правила.</string>
     <string name="tour_set_tunnels_title">Туннели</string>
-    <string name="tour_set_tunnels_body">DNS-туннели (VayDNS и DNSTT) и их резолверы, Tor с мостами и Snowflake, а также шифр, сжатие и каналы SSH-туннеля.</string>
     <string name="tour_set_core_title">Ядро</string>
     <string name="tour_set_core_body">Адрес туннеля, MTU и DNS; входящий SOCKS, sniffing и уровень логов; мультиплексирование; фрагментация TLS; часть sing-box; как «Авто» выбирает и меняет серверы; адреса теста задержки и автоподключение.</string>
     <string name="tour_set_tools_title">Карта и тест скорости</string>
@@ -1446,7 +1430,6 @@
     <string name="tour_servers_tab_title">Ваши серверы</string>
     <string name="tour_servers_tab_body">Всё о серверах находится на этой вкладке.</string>
     <string name="tour_add_title">Добавить сервер</string>
-    <string name="tour_add_body">Вставьте ссылку, отсканируйте QR, откройте файл (.ovpn, .json), добавьте вручную или настройте Psiphon, Tor, DNS-туннель, OpenConnect и другое.</string>
     <string name="tour_subs_title">Подписки</string>
     <string name="tour_subs_body">Ссылку на подписку добавляют здесь. Тут же видно остаток трафика, обновление, переименование, свои группы и удаление.</string>
     <string name="tour_ping_title">Тест серверов</string>
@@ -2044,8 +2027,6 @@
     <string name="dnsscan_vpn_title">Включён другой VPN</string>
     <string name="dnsscan_vpn_body">Сканирование идёт через него, и результаты покажут сеть этого VPN, а не вашу. Выключите его перед сканированием.</string>
     <string name="mux_concurrency_note">Xray считает любое значение от 0 до 128 равным 128. Укажите больше 128, чтобы изменить, или -1, чтобы выключить mux для TCP.</string>
-    <string name="about_community">Сообщество</string>
-    <string name="about_source_app">Приложение Dani VPN</string>
     <string name="about_license">Лицензия</string>
     <string name="vault_list_title">Заблокированные конфигурации (%1$d)</string>
     <string name="ssh_server_key">Отпечаток ключа сервера (необязательно)</string>

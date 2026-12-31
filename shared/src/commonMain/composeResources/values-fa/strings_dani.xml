@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dani_renew">تمدید</string>
+    <string name="dani_support">پشتیبانی</string>
+    <string name="dani_channel">کانال</string>
+    <string name="dani_sub_title">اشتراک شما</string>
+    <string name="dani_sub_days_left">%1$d روز مانده</string>
+    <string name="dani_sub_today">امروز تمام می‌شود</string>
+    <string name="dani_sub_expired">منقضی شده</string>
+    <string name="dani_sub_unlimited_time">بدون تاریخ انقضا</string>
+    <string name="dani_sub_data_left">%1$s حجم مانده</string>
+    <string name="dani_sub_unlimited_data">حجم نامحدود</string>
+    <string name="dani_sub_used_of">%1$s از %2$s مصرف شده</string>
+    <string name="dani_sub_sheet_body">برای تمدید اشتراک یا گرفتن پشتیبانی به ربات تلگرام ما پیام بدهید. اخبار و اطلاعیه‌ها در کانال منتشر می‌شود.</string>
+    <string name="dani_sub_warn">اشتراک شما رو به پایان است. برای قطع نشدن اتصال، تمدیدش کنید.</string>
+    <string name="dani_add_subscription">افزودن لینک اشتراک</string>
+    <string name="dani_add_ovpn">فایل OpenVPN (‎.ovpn‎)</string>
+    <string name="dani_filter_all">همه</string>
+    <string name="dani_filter_others">سایر</string>
+    <string name="dani_builtin_group">Dani VPN</string>
+    <string name="dani_builtin_locked">سرورهای Dani VPN قابل ویرایش، اشتراک‌گذاری یا حذف نیستند.</string>
+    <string name="dani_announce_close">بستن</string>
+    <string name="dani_announce_open">باز کردن</string>
+</resources>

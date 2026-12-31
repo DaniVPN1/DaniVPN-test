@@ -11,7 +11,6 @@
     <string name="servers_add_manual">手动添加</string>
     <string name="servers_add_custom">自定义配置 (JSON)</string>
     <string name="servers_imported">已导入 %1$d 个服务器</string>
-    <string name="servers_add_file">从文件导入（.ovpn、.conf、.json、.zip）</string>
     <string name="ovpn_credentials_title">OpenVPN 登录</string>
     <string name="ovpn_credentials_body">%1$s 需要用户名和密码。</string>
     <string name="ovpn_username">用户名</string>
@@ -297,14 +296,12 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">创建系统隧道，路由所有应用的流量。这是常规选择。</string>
     <string name="mode_proxy_explained">仅代理</string>
-    <string name="mode_proxy_explained_body">运行本地 SOCKS 代理（开启后还有 HTTP），不建立隧道。只有指向该端口的应用才会走代理。适用于 Xray、Psiphon、Tor、SSH、DNSTT、VayDNS 和 MasterDNS；sing-box、OpenConnect、IKEv2 和链式连接始终以 VPN 方式运行。</string>
 
     <string name="mode_system_proxy">系统代理</string>
     <string name="mode_system_proxy_body">在 GNOME、KDE、Windows 或 macOS 上设置系统代理。浏览器和大多数应用会遵循它，无需管理员权限。这是默认模式。</string>
     <string name="mode_socks">仅 SOCKS</string>
     <string name="mode_socks_body">只在 127.0.0.1 上开启本地 SOCKS 和 HTTP 代理，不做其他更改。请自行在各应用中设置。</string>
     <string name="mode_tun">TUN（VPN）</string>
-    <string name="mode_tun_body">通过虚拟网卡转发所有应用的流量，包括忽略系统代理的应用。Dani VPN 每次运行只需要一次管理员权限。在 Windows 和 macOS 上，Tor 和 Psiphon，以及以它们开头的链，仍使用系统代理。</string>
     <string name="mode_tun_system_proxy">同时设置系统代理</string>
     <string name="mode_tun_system_proxy_sum">隧道连接期间，读取系统代理的应用（如 Chrome）也使用同一连接。断开时会清除。</string>
     <string name="tray_server">服务器</string>
@@ -320,11 +317,7 @@
     <string name="group_manual">手动</string>
 
     <string name="about_version">版本 %1$s</string>
-    <string name="about_built_on">基于 Xray 与 sing-box 核心构建，并集成 Psiphon、Tor、Snowflake、obfs4、Conjure、DNSTT、VayDNS、MasterDNS、AmneziaWG、OpenVPN、OpenConnect 与 IKEv2。</string>
-    <string name="about_telegram">Telegram 频道</string>
     <string name="about_github">GitHub</string>
-    <string name="about_source_title">开源核心</string>
-    <string name="about_source_body">承载流量的核心基于采用 GPL-3.0、LGPL-3.0 和 MPL-2.0 许可的开源项目构建。我们已按这些许可的要求公开了修改后的源代码。</string>
     <string name="about_source_xray">Xray 核心（含我们的修改）</string>
     <string name="about_source_lib">Android 核心库（含我们的修改）</string>
 
@@ -835,7 +828,6 @@
     <string name="openconnect_auth_title">身份验证</string>
     <string name="action_ok">确定</string>
     <string name="real_delay_note_title">关于真实延迟</string>
-    <string name="real_delay_note_body">真实延迟只测量运行在 Xray 内核上的配置\nTor 和 Psiphon 以及 DNS 隧道 SSH OpenConnect 和 IKEv2 各自使用独立的引擎 所以不会显示数值\n如果服务器旁边没有数值 并不代表这个服务器有问题</string>
 
     <string name="personalize_tiles_title">主页流量卡片</string>
     <string name="personalize_title">个性化</string>
@@ -966,8 +958,6 @@
     <string name="crosschain_carrier_hint">先运行。网络观察者看到的是它的流量。</string>
     <string name="crosschain_exit">出口</string>
     <string name="crosschain_exit_hint">通过承载引擎连接自己的服务器。流量从它的服务器出去。</string>
-    <string name="crosschain_no_carriers">没有可作为承载的配置。只有 Xray 服务器、Psiphon 和 Tor 可以作为承载。</string>
-    <string name="crosschain_no_exits">没有可通过其他隧道连接的配置。只有 Xray 服务器、Psiphon 和 Tor 可以作为出口。</string>
     <string name="crosschain_summary">流量路径：设备 → %1$s → %2$s → 互联网</string>
     <string name="crosschain_same_profile">请选择两个不同的配置</string>
     <string name="crosschain_psiphon_quic_note">Psiphon 通过其他隧道运行时会放弃 QUIC 协议，因为 UDP 无法穿过 TCP 代理。</string>
@@ -998,15 +988,11 @@
     <string name="speedtest_bufferbloat">缓冲膨胀</string>
     <string name="speedtest_data_used">已用流量：%1$s MB</string>
     <string name="speedtest_data_note">每次测试最多消耗 %1$d MB</string>
-
-    <string name="add_group_import">导入</string>
     <string name="add_free_badge">免费</string>
-    <string name="add_free_hint">Psiphon、Tor 和 Cloudflare WARP 免费，无需自己的服务器。其他方式都连接到你自己的服务器或订阅。</string>
     <string name="add_group_tunnels">隧道</string>
     <string name="add_group_dns">DNS 隧道</string>
     <string name="add_group_vpn">VPN 协议</string>
     <string name="add_group_chains">链式代理</string>
-    <string name="add_group_subscription">订阅</string>
 
     <string name="battery_opt_title">电池优化</string>
     <string name="battery_opt_on">Dani VPN 的电池优化已开启，可能会在后台中断隧道。点击打开系统列表并选择“不优化”。</string>
@@ -1090,7 +1076,6 @@
     <string name="privacy_nocollect_title">不会收集</string>
     <string name="privacy_nocollect_body">应用不含任何分析、遥测、崩溃上报、广告或追踪库，也没有可用于识别你的账号。</string>
     <string name="privacy_third_title">可选功能会连接第三方</string>
-    <string name="privacy_third_body">位置查询、测速（Cloudflare）、路由规则下载（GitHub）、更新检查（Google Play 页面）以及你选择的 DNS 或 Tor 基础设施都会向外连接，并且必然会看到你的 IP 地址。</string>
     <string name="privacy_perm_title">已安装应用列表</string>
     <string name="privacy_perm_body">分应用代理读取已安装应用仅为向你展示列表。读取在设备上完成，绝不外传；仅保存你的选择。</string>
     <string name="privacy_deviceid_title">设备 ID</string>
@@ -1428,7 +1413,6 @@
     <string name="tour_set_routing_title">路由</string>
     <string name="tour_set_routing_body">决定哪些流量走隧道、哪些直连的规则，按应用分流的名单，以及规则所依据的 geoip 和 geosite 文件。</string>
     <string name="tour_set_tunnels_title">隧道</string>
-    <string name="tour_set_tunnels_body">DNS 隧道（VayDNS 与 DNSTT）及其解析器、带网桥和 Snowflake 的 Tor，以及 SSH 隧道的加密、压缩和通道数。</string>
     <string name="tour_set_core_title">内核</string>
     <string name="tour_set_core_body">隧道地址、MTU 与 DNS；SOCKS 入站、嗅探与日志级别；多路复用；TLS 分片；sing-box 部分；自动选择如何挑选和切换服务器；以及延迟测试地址与自动连接。</string>
     <string name="tour_set_tools_title">地图与测速</string>
@@ -1446,7 +1430,6 @@
     <string name="tour_servers_tab_title">你的服务器</string>
     <string name="tour_servers_tab_body">与服务器有关的一切都在这个标签页。</string>
     <string name="tour_add_title">添加服务器</string>
-    <string name="tour_add_body">粘贴链接、扫描二维码、打开文件（.ovpn、.json）、手动添加，或设置 Psiphon、Tor、DNS 隧道、OpenConnect 等。</string>
     <string name="tour_subs_title">订阅</string>
     <string name="tour_subs_body">在这里添加订阅链接。同一页面还会显示剩余流量，可刷新、重命名、新建分组或删除。</string>
     <string name="tour_ping_title">测试服务器</string>
@@ -2044,8 +2027,6 @@
     <string name="dnsscan_vpn_title">另一个 VPN 已开启</string>
     <string name="dnsscan_vpn_body">扫描会经过它，结果反映的是该 VPN 的网络而不是你的网络。扫描前请先关闭它。</string>
     <string name="mux_concurrency_note">Xray 会把 0 到 128 之间的值都按 128 处理。要改变它请填大于 128 的值，或填 -1 关闭 TCP 的 mux。</string>
-    <string name="about_community">社区</string>
-    <string name="about_source_app">Dani VPN 应用</string>
     <string name="about_license">许可证</string>
     <string name="vault_list_title">锁定的配置（%1$d）</string>
     <string name="ssh_server_key">服务器密钥指纹（可选）</string>

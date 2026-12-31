@@ -106,6 +106,29 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+    private var filesPickPending: CompletableDeferred<List<FilePick>>? = null
+    private val filesPickLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            val pending = filesPickPending
+            filesPickPending = null
+            if (uris.isNullOrEmpty()) { pending?.complete(emptyList()); return@registerForActivityResult }
+            lifecycleScope.launch {
+                val picks = uris.take(50).mapNotNull { uri ->
+                    val bytes = readFile(uri, MAX_PICKED_BYTES) ?: return@mapNotNull null
+                    FilePick(displayNameOf(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "file", bytes)
+                }
+                pending?.complete(picks)
+            }
+        }
+
+    private suspend fun pickFiles(): List<FilePick> {
+        filesPickPending?.complete(emptyList())
+        val deferred = CompletableDeferred<List<FilePick>>()
+        filesPickPending = deferred
+        filesPickLauncher.launch(arrayOf("*/*"))
+        return deferred.await()
+    }
+
     private suspend fun readFile(uri: Uri, limit: Int): ByteArray? {
         val read = withContext(Dispatchers.IO) {
             runCatching {
@@ -211,7 +234,7 @@ class MainActivity : ComponentActivity() {
             }
     }
 
-    private val androidPlatform by lazy { AndroidPlatform(this, ::pickFile, ::scanQr, ::pickImage) }
+    private val androidPlatform by lazy { AndroidPlatform(this, ::pickFile, ::scanQr, ::pickImage, ::pickFiles) }
 
     override fun attachBaseContext(newBase: Context) {
         val tag = SettingsRepository.readLanguageTag(newBase)

@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cluvex.zedsecure.shared.resources.Res
-import dev.cluvex.zedsecure.shared.resources.ic_zed_mark
+import dev.cluvex.zedsecure.shared.resources.dani_logo
 import dev.cluvex.zedsecure.ui.glass.GlassIcons
 import org.jetbrains.compose.resources.painterResource
 
@@ -101,7 +101,7 @@ internal fun NoirToolsAboutHero(name: String, version: String, builtOn: String) 
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Image(
-            painterResource(Res.drawable.ic_zed_mark),
+            painterResource(Res.drawable.dani_logo),
             contentDescription = null,
             modifier = Modifier.size(84.dp).clip(RoundedCornerShape(Noir.corner * 0.8f)),
         )

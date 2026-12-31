@@ -9,7 +9,7 @@
     <string name="servers_add_manual">افزودن دستی</string>
     <string name="servers_add_custom">کانفیگ سفارشی (JSON)</string>
     <string name="servers_imported">%1$d سرور اضافه شد</string>
-    <string name="servers_add_file">از فایل ovpn، conf، json یا zip</string>
+    <string name="servers_add_file">فایل کانفیگ (‎.json‎، ‎.conf‎، ‎.zip‎ و…)</string>
     <string name="ovpn_credentials_title">ورود OpenVPN</string>
     <string name="ovpn_credentials_body">%1$s نام کاربری و رمز عبور می‌خواهد.</string>
     <string name="ovpn_username">نام کاربری</string>
@@ -272,11 +272,11 @@
     <string name="group_manual">دستی</string>
 
     <string name="about_version">نسخه %1$s</string>
-    <string name="about_built_on">ساخته شده بر پایهٔ هسته‌های Xray و sing-box، همراه با Psiphon، Tor، Snowflake، obfs4، Conjure، DNSTT، VayDNS، MasterDNS، AmneziaWG، OpenVPN، OpenConnect و IKEv2.</string>
+    <string name="about_built_on">ساخته‌شده بر پایهٔ هسته‌های Xray و sing-box، همراه با WireGuard، AmneziaWG، Hysteria2، TUIC، OpenVPN، OpenConnect، IKEv2 و SSH.</string>
     <string name="about_telegram">کانال تلگرام</string>
     <string name="about_github">گیت‌هاب</string>
-    <string name="about_source_title">هستهٔ اوپن‌سورس</string>
-    <string name="about_source_body">هسته‌ای که ترافیک شما را می‌برد روی پروژه‌های اوپن‌سورس با لایسنس‌های GPL-3.0، LGPL-3.0 و MPL-2.0 ساخته شده. سورس پچ‌شدهٔ ما، همان‌طور که این لایسنس‌ها لازم دارند، منتشر شده است.</string>
+    <string name="about_source_title">سورس‌کد</string>
+    <string name="about_source_body">Dani VPN نرم‌افزار آزاد با مجوز AGPL-3.0 است. سورس کامل آن و هسته‌های متن‌بازی که بر پایهٔ آن‌ها ساخته شده، همان‌طور که مجوز لازم می‌داند، منتشر شده است.</string>
     <string name="about_source_xray">هستهٔ Xray، با پچ‌های ما</string>
     <string name="about_source_lib">کتابخانهٔ هستهٔ اندروید، با پچ‌های ما</string>
 
@@ -417,13 +417,13 @@
     <string name="mode_vpn_explained">VPN</string>
     <string name="mode_vpn_explained_body">یک تونل سیستمی می‌سازد تا همهٔ برنامه‌ها از آن عبور کنند. انتخاب معمول همین است.</string>
     <string name="mode_proxy_explained">فقط پروکسی</string>
-    <string name="mode_proxy_explained_body">پروکسی محلی SOCKS (و در صورت فعال بودن، HTTP) را بدون تونل اجرا می‌کند. فقط برنامه‌هایی که به این پورت وصلشان کنید عبور می‌کنند. با Xray، سایفون، Tor، SSH، DNSTT، VayDNS و MasterDNS کار می‌کند؛ sing-box، OpenConnect، IKEv2 و زنجیره‌ها همیشه به‌صورت VPN اجرا می‌شوند.</string>
+    <string name="mode_proxy_explained_body">فقط پروکسی محلی SOCKS (و در صورت فعال بودن، HTTP) را بدون تونل اجرا می‌کند. فقط برنامه‌هایی که خودتان به این پورت وصل کنید از آن عبور می‌کنند. با Xray و SSH کار می‌کند؛ sing-box، OpenConnect، IKEv2 و زنجیره‌ها همیشه به‌صورت VPN اجرا می‌شوند.</string>
     <string name="mode_system_proxy">پروکسی سیستم</string>
     <string name="mode_system_proxy_body">پروکسی سیستم را روی GNOME، KDE، ویندوز یا مک تنظیم می‌کند. مرورگرها و بیشتر برنامه‌ها از آن پیروی می‌کنند و دسترسی مدیر لازم نیست. حالت پیش‌فرض همین است.</string>
     <string name="mode_socks">فقط SOCKS</string>
     <string name="mode_socks_body">فقط یک پروکسی SOCKS و HTTP محلی روی 127.0.0.1 باز می‌کند و چیز دیگری را تغییر نمی‌دهد. هر برنامه را خودتان روی آن تنظیم کنید.</string>
     <string name="mode_tun">TUN (VPN)</string>
-    <string name="mode_tun_body">همهٔ برنامه‌ها را از یک کارت شبکهٔ مجازی عبور می‌دهد، حتی برنامه‌هایی که پروکسی سیستم را نادیده می‌گیرند. در هر اجرای Dani VPN فقط یک‌بار دسترسی مدیر سیستم می‌خواهد. در ویندوز و مک، Tor و سایفون، و زنجیره‌هایی که با آن‌ها شروع می‌شوند، همچنان از پروکسی سیستم استفاده می‌کنند.</string>
+    <string name="mode_tun_body">ترافیک همهٔ برنامه‌ها را از یک کارت شبکهٔ مجازی عبور می‌دهد، حتی برنامه‌هایی که پروکسی سیستم را نادیده می‌گیرند. هر بار که Dani VPN اجرا شود یک‌بار دسترسی مدیر می‌خواهد.</string>
     <string name="mode_tun_system_proxy">پروکسی سیستم هم تنظیم شود</string>
     <string name="mode_tun_system_proxy_sum">برنامه‌هایی که پروکسی سیستم را می‌خوانند، مثل کروم، تا وقتی تونل وصل است از همین اتصال استفاده می‌کنند. با قطع اتصال پاک می‌شود.</string>
     <string name="tray_server">سرور</string>
@@ -827,7 +827,7 @@
     <string name="openconnect_auth_title">احراز هویت</string>
     <string name="action_ok">باشه</string>
     <string name="real_delay_note_title">تاخیر واقعی چیست</string>
-    <string name="real_delay_note_body">تاخیر واقعی فقط روی کانفیگ‌هایی اندازه‌گیری می‌شود که با هستهٔ Xray کار می‌کنند\nتور و سایفون و تونل‌های DNS و SSH و OpenConnect و IKEv2 موتور جداگانهٔ خودشان را دارند و برای آن‌ها عددی نشان داده نمی‌شود\nپس اگر کنار سروری عددی ندیدی به این معنی نیست که خراب است</string>
+    <string name="real_delay_note_body">پینگ واقعی برای کانفیگ‌هایی اندازه‌گیری می‌شود که روی هستهٔ Xray یا sing-box اجرا می‌شوند.\nSSH، OpenConnect و IKEv2 موتور جداگانه دارند و برایشان عددی نشان داده نمی‌شود.\nاگر کنار سروری عددی نمی‌بینید، معنایش خراب بودن آن سرور نیست.</string>
 
     <string name="personalize_tiles_title">کاشی‌های ترافیک خانه</string>
     <string name="personalize_title">شخصی‌سازی</string>
@@ -958,8 +958,8 @@
     <string name="crosschain_carrier_hint">اول اجرا می‌شود. ترافیک آن چیزی است که ناظر شبکه می‌بیند.</string>
     <string name="crosschain_exit">خروجی</string>
     <string name="crosschain_exit_hint">از داخل حامل به سرور خودش وصل می‌شود. ترافیک شما از سرور آن بیرون می‌آید.</string>
-    <string name="crosschain_no_carriers">هیچ پروفایلی اینجا نمی‌تواند حامل باشد. فقط سرورهای Xray و سایفون و تور می‌توانند حامل باشند.</string>
-    <string name="crosschain_no_exits">هیچ پروفایلی اینجا نمی‌تواند از داخل تونل دیگری وصل شود. فقط سرورهای Xray و سایفون و تور می‌توانند خروجی باشند.</string>
+    <string name="crosschain_no_carriers">هیچ پروفایلی در اینجا نمی‌تواند تونل دیگری را حمل کند. فقط سرورهای Xray و sing-box می‌توانند حامل باشند.</string>
+    <string name="crosschain_no_exits">هیچ پروفایلی در اینجا نمی‌تواند از داخل تونل دیگری وصل شود. فقط سرورهای Xray و sing-box می‌توانند خروجی باشند.</string>
     <string name="crosschain_summary">مسیر ترافیک: دستگاه ← %1$s ← %2$s ← اینترنت</string>
     <string name="crosschain_same_profile">دو پروفایل متفاوت انتخاب کنید</string>
     <string name="crosschain_psiphon_quic_note">وقتی سایفون از داخل تونل دیگری اجرا شود پروتکل‌های QUIC آن کنار گذاشته می‌شوند، چون UDP از پروکسی TCP رد نمی‌شود.</string>
@@ -991,14 +991,14 @@
     <string name="speedtest_data_used">مصرف داده: %1$s مگابایت</string>
     <string name="speedtest_data_note">هر اجرا تا %1$d مگابایت مصرف می‌کند</string>
 
-    <string name="add_group_import">افزودن</string>
+    <string name="add_group_import">وارد کردن کانفیگ</string>
     <string name="add_free_badge">رایگان</string>
-    <string name="add_free_hint">سایفون، Tor و Cloudflare WARP رایگان هستند و سرور شخصی لازم ندارند. بقیهٔ روش‌ها به سرور یا اشتراک خودتان وصل می‌شوند.</string>
+    <string name="add_free_hint">لینک اشتراک یا کانفیگ‌های خودتان را اضافه کنید.</string>
     <string name="add_group_tunnels">تونل‌ها</string>
     <string name="add_group_dns">تونل‌های DNS</string>
     <string name="add_group_vpn">پروتکل‌های VPN</string>
     <string name="add_group_chains">زنجیره‌ها</string>
-    <string name="add_group_subscription">سابسکریپشن</string>
+    <string name="add_group_subscription">اشتراک</string>
 
     <string name="battery_opt_title">بهینه‌سازی باتری</string>
     <string name="battery_opt_on">بهینه‌سازی باتری برای Dani VPN روشن است و می‌تواند تونل را در پس‌زمینه قطع کند. برای باز کردن فهرست سیستم و انتخاب «بهینه نشود» بزنید.</string>
@@ -1082,7 +1082,7 @@
     <string name="privacy_nocollect_title">جمع‌آوری نمی‌شود</string>
     <string name="privacy_nocollect_body">اپ هیچ کتابخانهٔ آنالیتیکس، تله‌متری، گزارش کرش، تبلیغات یا ردیابی ندارد، و اصلاً حساب کاربری‌ای وجود ندارد که با آن شناسایی شوی.</string>
     <string name="privacy_third_title">قابلیت‌های اختیاری با سرویس‌های دیگر تماس می‌گیرند</string>
-    <string name="privacy_third_body">تشخیص موقعیت، تست سرعت (کلودفلر)، دانلود قوانین مسیریابی (گیت‌هاب)، بررسی به‌روزرسانی (صفحهٔ گوگل‌پلی) و DNS یا زیرساخت Tor که انتخاب کرده‌ای، هرکدام به بیرون وصل می‌شوند و IP تو را می‌بینند.</string>
+    <string name="privacy_third_body">یافتن موقعیت، تست سرعت (Cloudflare)، دانلود قوانین مسیریابی (GitHub)، بررسی به‌روزرسانی و اطلاعیه‌ها (GitHub) و DNS انتخابی شما هر کدام به بیرون وصل می‌شوند و نشانی IP شما را می‌بینند.</string>
     <string name="privacy_perm_title">فهرست اپ‌های نصب‌شده</string>
     <string name="privacy_perm_body">پروکسی per-app فقط برای نمایش فهرست، اپ‌های نصب‌شده را می‌خواند. این کار روی خود دستگاه انجام می‌شود و هرگز ارسال نمی‌شود؛ فقط انتخاب تو ذخیره می‌شود.</string>
     <string name="privacy_deviceid_title">شناسهٔ دستگاه</string>
@@ -1420,7 +1420,7 @@
     <string name="tour_set_routing_title">مسیریابی</string>
     <string name="tour_set_routing_body">قانون‌های این‌که چه ترافیکی از تونل برود و چه چیزی مستقیم، لیست جدا برای هر برنامه، و فایل‌های geoip و geosite که قانون‌ها با آن‌ها تطبیق می‌شوند.</string>
     <string name="tour_set_tunnels_title">تونل‌ها</string>
-    <string name="tour_set_tunnels_body">تونل‌های DNS (VayDNS و DNSTT) و ریزالورشان، Tor با پل‌ها و Snowflake، و رمز و فشرده‌سازی و کانال‌های تونل SSH.</string>
+    <string name="tour_set_tunnels_body">رمزنگاری، فشرده‌سازی و کانال‌های تونل SSH.</string>
     <string name="tour_set_core_title">هسته</string>
     <string name="tour_set_core_body">آدرس تونل و MTU و DNS؛ ورودی SOCKS و sniffing و سطح لاگ؛ مالتی‌پلکس؛ تکه‌تکه‌کردن TLS؛ بخش sing-box؛ این‌که Auto چطور سرور را انتخاب و عوض می‌کند؛ و آدرس‌های تست تأخیر و اتصال خودکار.</string>
     <string name="tour_set_tools_title">نقشه و تست سرعت</string>
@@ -1438,7 +1438,7 @@
     <string name="tour_servers_tab_title">سرورهای تو</string>
     <string name="tour_servers_tab_body">هر چیزی دربارهٔ سرورها در این تب است.</string>
     <string name="tour_add_title">افزودن سرور</string>
-    <string name="tour_add_body">لینک را paste کن، QR اسکن کن، فایل باز کن (‎.ovpn، ‎.json)، دستی بساز، یا Psiphon و Tor و تونل DNS و OpenConnect و بقیه را اضافه کن.</string>
+    <string name="tour_add_body">لینک اشتراک خود را اضافه کنید، کانفیگ را از کلیپ‌بورد وارد کنید، کد QR را اسکن کنید یا فایل (.ovpn، .json) باز کنید. OpenConnect، IKEv2 و SSH هم همین‌جاست.</string>
     <string name="tour_subs_title">اشتراک‌ها</string>
     <string name="tour_subs_body">لینک اشتراک را اینجا اضافه کن. همین صفحه حجم باقی‌مانده را نشان می‌دهد، به‌روزرسانی و تغییر نام می‌کند، گروه می‌سازد، و حذف هم همین‌جاست.</string>
     <string name="tour_ping_title">تست سرورها</string>
@@ -2037,7 +2037,7 @@
     <string name="dnsscan_vpn_body">اسکن از داخل آن رد می‌شود و نتیجه‌ها مال شبکهٔ آن VPN است، نه شبکهٔ شما. قبل از اسکن خاموشش کنید.</string>
     <string name="mux_concurrency_note">Xray هر عدد از ۰ تا ۱۲۸ را ۱۲۸ در نظر می‌گیرد. برای تغییرش عددی بیشتر از ۱۲۸ بدهید، یا ‎-1 برای خاموش کردن ماکس TCP.</string>
     <string name="about_community">ارتباط با ما</string>
-    <string name="about_source_app">خود اپ Dani VPN</string>
+    <string name="about_source_app">سورس‌کد Dani VPN</string>
     <string name="about_license">مجوز</string>
     <string name="vault_list_title">کانفیگ‌های قفل‌دار (%1$d)</string>
     <string name="ssh_server_key">اثر انگشت کلید سرور (اختیاری)</string>

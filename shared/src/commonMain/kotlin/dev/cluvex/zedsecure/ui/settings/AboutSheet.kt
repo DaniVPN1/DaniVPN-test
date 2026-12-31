@@ -4,6 +4,7 @@ package dev.cluvex.zedsecure.ui.settings
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,19 +36,17 @@ import dev.cluvex.zedsecure.ui.bento.BentoToneKind
 import dev.cluvex.zedsecure.ui.bento.BentoType
 import dev.cluvex.zedsecure.ui.glass.Glass
 import dev.cluvex.zedsecure.ui.glass.GlassType
-import dev.cluvex.zedsecure.ui.glass.GlassZMark
 import dev.cluvex.zedsecure.ui.glass.glassCell
 import dev.cluvex.zedsecure.ui.glass.glassHighlight
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val TELEGRAM_URL = "https://t.me/CluvexStudio"
-private const val GITHUB_URL = "https://github.com/CluvexStudio"
-private const val APP_SOURCE_URL = "https://github.com/CluvexStudio/ZedSecure"
-private const val XRAY_SOURCE_URL = "https://github.com/CluvexStudio/Xray-core"
-private const val LIB_SOURCE_URL = "https://github.com/CluvexStudio/AndroidLibXrayLite"
-private const val LICENSE_URL = "https://github.com/CluvexStudio/ZedSecure/blob/main/LICENSE"
+private const val CHANNEL_URL = dev.cluvex.zedsecure.brand.BrandConfig.CHANNEL_URL
+private const val BOT_URL = dev.cluvex.zedsecure.brand.BrandConfig.BOT_URL
+private const val APP_SOURCE_URL = dev.cluvex.zedsecure.brand.BrandConfig.SOURCE_URL
+private const val LICENSE_URL = dev.cluvex.zedsecure.brand.BrandConfig.LICENSE_URL
+private const val UPSTREAM_URL = dev.cluvex.zedsecure.brand.BrandConfig.UPSTREAM_URL
 
 @Composable
 internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
@@ -62,31 +61,21 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
         SettingsGroup(stringResource(Res.string.about_community)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_telegram),
-                subtitle = "t.me/CluvexStudio",
+                subtitle = CHANNEL_URL.removePrefix("https://"),
                 art = SettingsArts.Telegram,
-            ) { platform.openUri(TELEGRAM_URL) }
+            ) { platform.openUri(CHANNEL_URL) }
             SettingsMenuRow(
-                title = stringResource(Res.string.about_github),
-                subtitle = "github.com/CluvexStudio",
-                art = SettingsArts.GitHub,
-            ) { platform.openUri(GITHUB_URL) }
+                title = stringResource(Res.string.dani_support),
+                subtitle = BOT_URL.removePrefix("https://"),
+                art = SettingsArts.Telegram,
+            ) { platform.openUri(BOT_URL) }
         }
         SettingsGroup(stringResource(Res.string.about_source_title)) {
             SettingsMenuRow(
                 title = stringResource(Res.string.about_source_app),
-                subtitle = "github.com/CluvexStudio/ZedSecure",
+                subtitle = APP_SOURCE_URL.removePrefix("https://"),
                 art = SettingsArts.AppSource,
             ) { platform.openUri(APP_SOURCE_URL) }
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_source_xray),
-                subtitle = "github.com/CluvexStudio/Xray-core",
-                art = SettingsArts.Core,
-            ) { platform.openUri(XRAY_SOURCE_URL) }
-            SettingsMenuRow(
-                title = stringResource(Res.string.about_source_lib),
-                subtitle = "github.com/CluvexStudio/AndroidLibXrayLite",
-                art = SettingsArts.SingBox,
-            ) { platform.openUri(LIB_SOURCE_URL) }
             SettingsMenuRow(
                 title = stringResource(Res.string.about_license),
                 subtitle = "AGPL-3.0",
@@ -94,7 +83,28 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier) {
             ) { platform.openUri(LICENSE_URL) }
         }
         AboutFootnote(stringResource(Res.string.about_source_body))
+        AboutCredit { platform.openUri(UPSTREAM_URL) }
     }
+}
+
+@Composable
+private fun AboutCredit(onClick: () -> Unit) {
+    val color = when {
+        dev.cluvex.zedsecure.ui.noir.Noir.active -> dev.cluvex.zedsecure.ui.noir.Noir.colors.text3
+        Glass.active -> Glass.colors.label3
+        Bento.active -> Bento.colors.muted
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Text(
+        "Based on ZedSecure (AGPL-3.0)",
+        style = MaterialTheme.typography.labelSmall,
+        color = color.copy(alpha = 0.8f),
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 32.dp, vertical = 12.dp),
+    )
 }
 
 @Composable
@@ -126,19 +136,18 @@ private fun GlassHero(name: String, version: String, builtOn: String) {
         Box(
             Modifier
                 .size(96.dp)
-                .shadow(14.dp, tile, clip = false, ambientColor = Color(0xFFC7F24E).copy(alpha = 0.5f), spotColor = Color(0xFFC7F24E).copy(alpha = 0.5f))
+                .shadow(14.dp, tile, clip = false, ambientColor = Color(0xFFB44CFF).copy(alpha = 0.5f), spotColor = Color(0xFFB44CFF).copy(alpha = 0.5f))
                 .clip(tile)
                 .background(
                     Brush.verticalGradient(
-                        0f to Color(0xFFDDFB86),
-                        0.6f to Color(0xFFC7F24E),
-                        1f to Color(0xFFB6E23B),
+                        0f to Color(0xFF0C192C),
+                        1f to Color(0xFF0C192C),
                     ),
                 )
                 .glassHighlight(tile, Color.White.copy(alpha = 0.7f)),
             contentAlignment = Alignment.Center,
         ) {
-            GlassZMark(Color(0xFF15170B), Modifier.size(62.dp))
+            Image(painterResource(Res.drawable.dani_logo), contentDescription = null, modifier = Modifier.size(96.dp).clip(tile))
         }
         Box(Modifier.size(6.dp))
         Text(name, style = GlassType.title2().copy(fontSize = 26.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold), color = c.label)
@@ -159,7 +168,7 @@ private fun BentoHero(name: String, version: String, builtOn: String) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Image(
-            painterResource(Res.drawable.ic_zed_mark),
+            painterResource(Res.drawable.dani_logo),
             contentDescription = null,
             modifier = Modifier.size(72.dp),
         )
@@ -182,7 +191,7 @@ private fun PixelHero(name: String, version: String, builtOn: String) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Image(
-            painterResource(Res.drawable.ic_zed_mark),
+            painterResource(Res.drawable.dani_logo),
             contentDescription = null,
             modifier = Modifier.size(92.dp).clip(RoundedCornerShape(24.dp)),
         )

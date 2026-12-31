@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dani_renew">Renew</string>
+    <string name="dani_support">Support</string>
+    <string name="dani_channel">Channel</string>
+    <string name="dani_sub_title">Your subscription</string>
+    <string name="dani_sub_days_left">%1$d days left</string>
+    <string name="dani_sub_today">Ends today</string>
+    <string name="dani_sub_expired">Expired</string>
+    <string name="dani_sub_unlimited_time">No expiry</string>
+    <string name="dani_sub_data_left">%1$s left</string>
+    <string name="dani_sub_unlimited_data">Unlimited data</string>
+    <string name="dani_sub_used_of">%1$s used of %2$s</string>
+    <string name="dani_sub_sheet_body">Renew your plan or get help from our Telegram bot. News and updates are posted on the channel.</string>
+    <string name="dani_sub_warn">Your subscription is running low. Renew it to stay connected.</string>
+    <string name="dani_add_subscription">Add subscription link</string>
+    <string name="dani_add_ovpn">OpenVPN file (.ovpn)</string>
+    <string name="dani_filter_all">All</string>
+    <string name="dani_filter_others">Others</string>
+    <string name="dani_builtin_group">Dani VPN</string>
+    <string name="dani_builtin_locked">Dani VPN servers cannot be edited, shared or deleted.</string>
+    <string name="dani_announce_close">Close</string>
+    <string name="dani_announce_open">Open</string>
+</resources>

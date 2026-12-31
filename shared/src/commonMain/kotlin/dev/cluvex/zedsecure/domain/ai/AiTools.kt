@@ -156,15 +156,15 @@ object AiTools {
         ),
         AiTool(
             "create_server",
-            "Creates a server for an engine that has no link format to paste: tor, psiphon, ssh, " +
-                "dnstunnel, masterdns, openconnect, ikev2 or chain. Call list_protocols first to " +
+            "Creates a server for an engine that has no link format to paste: ssh, " +
+                "openconnect, ikev2 or chain. Call list_protocols first to " +
                 "see which fields the engine takes on this build — inventing a field silently " +
                 "produces a server that cannot connect. Anything with a share link (VLESS, VMess, " +
                 "Trojan, Shadowsocks, WireGuard, AmneziaWG, Hysteria2, SSH) should be written as " +
                 "that link and passed to import_config instead, so it goes through the same parser " +
                 "as everything the user pastes themselves.",
             obj(
-                "kind" to str("The engine: tor, psiphon, ssh, dnstunnel, masterdns, openconnect, ikev2, chain."),
+                "kind" to str("The engine: ssh, openconnect, ikev2, chain."),
                 "name" to str("What to call it in the server list."),
                 "options" to str("A JSON object of that engine's fields, from list_protocols."),
                 required = listOf("kind", "name"),

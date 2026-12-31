@@ -207,18 +207,6 @@ internal fun NoirSettingsRoot(
             tour = TourTargets.SETTINGS_TUNNELS,
             entries = listOf(
                 NoirSettingsEntry(
-                    stringResource(Res.string.title_dns_protocols),
-                    null,
-                    SettingsArts.Dns,
-                    listOf(stringResource(Res.string.summary_dns_protocols), "DNS"),
-                ) { onOpen(SettingsPage.DnsProtocols) },
-                NoirSettingsEntry(
-                    stringResource(Res.string.title_tor_settings),
-                    null,
-                    SettingsArts.Tor,
-                    listOf(stringResource(Res.string.summary_tor_settings)),
-                ) { onOpen(SettingsPage.Tor) },
-                NoirSettingsEntry(
                     stringResource(Res.string.title_ssh_settings),
                     null,
                     SettingsArts.Ssh,
@@ -293,14 +281,6 @@ internal fun NoirSettingsRoot(
                         SettingsArts.Map,
                         listOf(stringResource(Res.string.map_settings_sub)),
                     ) { onOpen(SettingsPage.Map) },
-                )
-                add(
-                    NoirSettingsEntry(
-                        stringResource(Res.string.dnsscan_title),
-                        null,
-                        SettingsArts.Scanner,
-                        listOf(stringResource(Res.string.dnsscan_subtitle), "DNS", "resolver"),
-                    ) { onOpen(SettingsPage.DnsScanner) },
                 )
                 if (onOpenVault != null) {
                     add(

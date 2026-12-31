@@ -1054,6 +1054,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     }
 
     fun remove(id: String) {
+        if (_profiles.value.any { it.id == id && it.isBuiltin }) return
         _profiles.value = _profiles.value.filterNot { it.id == id }
 
         scrubChainMember(id)

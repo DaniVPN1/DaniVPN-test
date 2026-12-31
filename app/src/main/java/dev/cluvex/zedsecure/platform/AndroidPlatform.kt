@@ -31,6 +31,7 @@ class AndroidPlatform(
     private val qrScanner: ((String?) -> Unit) -> Unit = { it(null) },
 
     private val imagePicker: suspend () -> ByteArray? = { null },
+    private val filesPicker: suspend () -> List<FilePick> = { emptyList() },
 ) : Platform {
     override fun scanQrCode(onResult: (String?) -> Unit) = qrScanner(onResult)
 
@@ -270,10 +271,8 @@ class AndroidPlatform(
     private var rootChecked: Boolean? = null
 
     override fun hasRoot(): Boolean {
-        if (rootChecked == true) return true
-        val ok = rootCli.isFile && dev.cluvex.zedsecure.scan.ProcessScanBackend.hasRoot()
-        rootChecked = ok
-        return ok
+        rootChecked = false
+        return false
     }
 
     private val tester by lazy { dev.cluvex.zedsecure.core.AndroidTunnelTester() }
@@ -331,6 +330,8 @@ class AndroidPlatform(
         get() = java.io.File(GeoAssetsRepository(context).assetDir, GeoAssets.GEOIP).takeIf { it.isFile && it.length() > 0 }?.absolutePath
 
     override suspend fun pickFileBytes(): FilePick? = filePicker()
+
+    override suspend fun pickFilesBytes(): List<FilePick> = filesPicker()
 
     override val supportsBatteryOptimization: Boolean get() = true
 

@@ -89,6 +89,9 @@ interface Platform {
 
     suspend fun pickFileBytes(): FilePick? = null
 
+    /** Several files at once (e.g. a batch of .ovpn profiles). */
+    suspend fun pickFilesBytes(): List<FilePick> = listOfNotNull(pickFileBytes())
+
     val droppedFiles: kotlinx.coroutines.flow.StateFlow<List<FilePick>> get() = noDrops
 
     fun takeDroppedFiles(): List<FilePick> = emptyList()

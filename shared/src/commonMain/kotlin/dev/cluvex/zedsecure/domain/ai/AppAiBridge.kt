@@ -169,11 +169,6 @@ class AppAiBridge(
 
         return runCatching {
             when (kind.lowercase()) {
-                "tor" -> {
-                    repository.addTor(label)
-                    "created the Tor server \"$label\". Tor is slow by design; expect seconds, not milliseconds."
-                }
-
                 "ssh" -> {
                     val host = s("host")
                     if (host.isBlank()) return "ssh needs a host"
