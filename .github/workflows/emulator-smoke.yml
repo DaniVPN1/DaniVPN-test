@@ -37,6 +37,7 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@v4
       - run: ./tools/get-cores.sh android
+        env: { DANI_EMU_X86: "1" }
       - name: Seal built-in servers (as in android-release)
         env:
           BUILTIN_OVPN_ZIP_B64: ${{ secrets.BUILTIN_OVPN_ZIP_B64 }}

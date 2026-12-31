@@ -115,23 +115,20 @@ for _ in range(4):  # tour / permission / announcement dialogs
         break
 time.sleep(3)
 shot("02-home-idle")
-
-# 2. Try to connect (built-in servers need the CI secret and a network path)
-if tap(r"^(Connect|Tap to connect|اتصال)$", 3) or tap(r"connect", 3):
-    for _ in range(3):
-        if not tap(r"^(OK|Allow|اجازه|تأیید)$", 2):
-            break
-    for i in range(12):
-        time.sleep(5)
-        if find(r"^(Connected|متصل)") or find(r"Connected to"):
-            log("connected after", (i + 1) * 5, "s")
-            break
-    time.sleep(6)
-shot("03-home-after-connect")
-log("home texts:", [t or d for t, d, *_ in nodes() if (t or d)][:60])
+log("home idle texts:", [t or d for t, d, *_ in nodes() if (t or d)][:80])
 
 # 3. Settings -> About -> Licenses
-if tap(r"^(Settings|تنظیمات)$", 3):
+def open_settings():
+    if tap(r"^(Settings|تنظیمات)$", 3) or tap(r"settings", 3):
+        return True
+    # Noir dock has icon-only tabs: Settings is the last one (bottom right).
+    adb("shell", "input", "tap", str(int(W * 0.82)), str(int(H * 0.92)))
+    log("tap dock settings by position")
+    time.sleep(3)
+    return bool(find(r"^(About|درباره|Language|زبان)") or scroll_to(r"^(About|درباره)", swipes=3))
+
+
+if open_settings():
     hit = scroll_to(r"^(About|درباره)")
     if hit:
         adb("shell", "input", "tap", str(hit[0]), str(hit[1]))
@@ -160,4 +157,28 @@ if tap(r"^(Settings|تنظیمات)$", 3):
         tap(r"TJsfpTLhu", 2)
         shot("06b-donate-copied")
         back()
+back(1)
+adb("shell", "monkey", "-p", "com.danivpn.app", "-c", "android.intent.category.LAUNCHER", "1")
+time.sleep(3)
+if not tap(r"^(Home|خانه)$", 3):
+    adb("shell", "input", "tap", str(int(W * 0.18)), str(int(H * 0.92)))
+    time.sleep(3)
+# 4. Back to Home, then try to connect (built-in servers need the CI secret and a network path)
+if tap(r"^(Connect|Tap to connect|اتصال)$", 3) or tap(r"connect", 3):
+    for _ in range(3):
+        if not tap(r"^(OK|Allow|اجازه|تأیید)$", 2):
+            break
+    for i in range(12):
+        time.sleep(5)
+        if find(r"^(Connected|متصل)") or find(r"Connected to"):
+            log("connected after", (i + 1) * 5, "s")
+            break
+    time.sleep(6)
+shot("03-home-after-connect")
+log("home texts:", [t or d for t, d, *_ in nodes() if (t or d)][:60])
+
+if not adb("shell", "pidof", "com.danivpn.app").strip():
+    log("APP NOT RUNNING after connect")
+else:
+    log("app still running after connect")
 log("walk done")

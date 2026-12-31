@@ -104,6 +104,14 @@ case "$TARGET" in
       [ -d "$CACHE/zeptun-android/jniLibs/$abi" ] && cp -r "$CACHE/zeptun-android/jniLibs/$abi/." "$jni/$abi/"
     done
     rm -rf "$jni/x86" "$jni/x86_64"
+    if [ "${DANI_EMU_X86:-}" = 1 ]; then
+      # Emulator smoke builds only: x86_64 native cores so connecting works on the x86_64 emulator.
+      mkdir -p "$jni/x86_64"
+      for core in snispoof hev openconnect; do
+        extract "$(fetch "$core" "$core-android-x86_64.zip")" "$jni/x86_64" || echo "no x86_64 $core" >&2
+      done
+      [ -d "$CACHE/zeptun-android/jniLibs/x86_64" ] && cp -r "$CACHE/zeptun-android/jniLibs/x86_64/." "$jni/x86_64/" || true
+    fi
     find "$jni" \( -name 'libtor*.so' -o -name 'libobfs4proxy.so' -o -name 'libsnowflake.so' -o -name 'libconjure.so' -o -name 'libwebtunnel.so' \) -delete
     find "$jni" -name '*.so' -exec chmod +x {} +
     mkdir -p "$ROOT/app/geo"
