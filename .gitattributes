@@ -1,0 +1,2 @@
+tools/test export-ignore
+.gitattributes export-ignore

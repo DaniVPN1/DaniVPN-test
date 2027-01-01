@@ -18,6 +18,8 @@ import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 
 /** announcement.json at the root of the repository (edited from docs/announce/). */
 @Serializable
@@ -33,15 +35,23 @@ data class DaniAnnouncement(
 
 object DaniAnnouncements {
     private const val KEY_SEEN = "announcement_seen_id"
-    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true; coerceInputValues = true }
 
     /** Set once at startup by the platform. */
     var store: KeyValueStore? = null
 
     private var fetched = false
 
-    suspend fun fetch(): DaniAnnouncement? {
-        if (fetched) return null
+    /** Ids already closed by the user (newline separated; the old single-id value still reads). */
+    private fun seen(): Set<String> =
+        runCatching { store?.getString(KEY_SEEN) }.getOrNull().orEmpty().split('\n').filter { it.isNotBlank() }.toSet()
+
+    /**
+     * announcement.json is either one announcement (old format) or {"items":[...]} written by the
+     * admin page. Returns the enabled announcements the user has not closed yet, in order.
+     */
+    suspend fun fetch(): List<DaniAnnouncement> {
+        if (fetched) return emptyList()
         val result = runCatching {
             val r = httpJson(
                 method = "GET",
@@ -52,32 +62,45 @@ object DaniAnnouncements {
                 readTimeoutMs = 10_000,
             )
             if (r.code !in 200..299) return@runCatching null
-            json.decodeFromString(DaniAnnouncement.serializer(), r.body)
+            val root = json.parseToJsonElement(r.body) as? JsonObject ?: return@runCatching null
+            val list = root["items"] as? JsonArray
+            if (list != null) {
+                list.mapNotNull { el ->
+                    runCatching { json.decodeFromJsonElement(DaniAnnouncement.serializer(), el) }.getOrNull()
+                }
+            } else {
+                listOf(json.decodeFromJsonElement(DaniAnnouncement.serializer(), root))
+            }
         }.getOrNull()
         if (result != null) fetched = true
-        val a = result ?: return null
-        if (!a.enabled || a.id.isBlank() || (a.title.isBlank() && a.message.isBlank())) return null
-        if (runCatching { store?.getString(KEY_SEEN) }.getOrNull() == a.id) return null
-        return a
+        val all = result ?: return emptyList()
+        val closed = seen()
+        return all.filter { a ->
+            a.enabled && a.id.isNotBlank() && (a.title.isNotBlank() || a.message.isNotBlank()) && a.id !in closed
+        }.distinctBy { it.id }
     }
 
     fun dismiss(a: DaniAnnouncement) {
-        runCatching { store?.putString(KEY_SEEN, a.id) }
+        val ids = (seen().toList() - a.id + a.id).takeLast(100)
+        runCatching { store?.putString(KEY_SEEN, ids.joinToString("\n")) }
     }
 }
 
-/** Shows the current announcement once per id. [trigger] re-tries the fetch (e.g. after connecting). */
+/** Shows each current announcement once per id, one after another. [trigger] re-tries the fetch. */
 @Composable
 fun DaniAnnouncementHost(trigger: Any? = null) {
-    var shown by remember { mutableStateOf<DaniAnnouncement?>(null) }
+    var queue by remember { mutableStateOf<List<DaniAnnouncement>>(emptyList()) }
     LaunchedEffect(trigger) {
-        if (shown == null) runCatching { DaniAnnouncements.fetch() }.getOrNull()?.let { shown = it }
+        if (queue.isEmpty()) {
+            val fresh = runCatching { DaniAnnouncements.fetch() }.getOrDefault(emptyList())
+            if (fresh.isNotEmpty()) queue = fresh
+        }
     }
-    val a = shown ?: return
+    val a = queue.firstOrNull() ?: return
     val platform = LocalPlatform.current
     val close = {
         DaniAnnouncements.dismiss(a)
-        shown = null
+        queue = queue.drop(1)
     }
     val warn = a.level.equals("warning", ignoreCase = true)
     AlertDialog(

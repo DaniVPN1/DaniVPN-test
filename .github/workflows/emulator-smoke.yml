@@ -18,6 +18,9 @@ on:
         default: "v1.0.0-test"
       run_id:
         default: ""
+      free_url:
+        description: "x86build only: read free configs from this https URL (test file) instead of the real one"
+        default: ""
       update_from:
         description: "x86build only: also build this older commit (same debug key) and test install-as-update"
         default: "8d848dbae69382337f111d2eca6f8714912da62f"
@@ -52,7 +55,7 @@ jobs:
           while IFS='=' read -r k v; do echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done < "$tmp/keys.env"
           rm -rf "$tmp"
       - name: Build release (x86_64 split, debug-signed)
-        env: { DANI_EMU_X86: "1", DANI_FK1: "${{ secrets.DANI_FK1 }}", DANI_FK2: "${{ secrets.DANI_FK2 }}" }
+        env: { DANI_EMU_X86: "1", DANI_FK1: "${{ secrets.DANI_FK1 }}", DANI_FK2: "${{ secrets.DANI_FK2 }}", DANI_FREE_URL: "${{ inputs.free_url }}" }
         run: ./gradlew --no-configuration-cache :app:assembleRelease
       - run: |
           rm -f app/src/main/assets/builtin/servers.bin
@@ -151,6 +154,10 @@ jobs:
             --screenshot="$PWD/web/admin-configs.png" "file://$PWD/docs/configs/index.html#demo"
           "$CH" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=412,1400 --virtual-time-budget=8000 \
             --screenshot="$PWD/web/admin-announce.png" "file://$PWD/docs/announce/index.html"
+          for pg in configs announce; do
+            "$CH" --headless=new --no-sandbox --disable-gpu --hide-scrollbars --window-size=412,2200 --virtual-time-budget=8000 \
+              --screenshot="$PWD/web/new-admin-$pg.png" "file://$PWD/tools/test/admin/$pg.html#demo"
+          done
           ls -la web
       - uses: actions/upload-artifact@v4
         with: { name: admin-page, path: web/ }

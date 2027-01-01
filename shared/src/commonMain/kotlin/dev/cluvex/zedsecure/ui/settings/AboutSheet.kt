@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,6 +75,23 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier, onLice
                 subtitle = RELEASES_URL.removePrefix("https://"),
                 art = SettingsArts.GitHub,
             ) { platform.openUri(RELEASES_URL) }
+        }
+        // Sponsor channels (same list as the Home banner; hidden when none is active).
+        val sponsorList by dev.cluvex.zedsecure.brand.DaniSponsors.all.collectAsState()
+        val sponsors = androidx.compose.runtime.remember(sponsorList) {
+            dev.cluvex.zedsecure.brand.DaniSponsors.active().filter { it.safeUrl != null }
+        }
+        if (sponsors.isNotEmpty()) {
+            SettingsGroup(stringResource(Res.string.dani_sponsors)) {
+                sponsors.forEach { sp ->
+                    val url = sp.safeUrl ?: return@forEach
+                    SettingsMenuRow(
+                        title = sp.buttonText.ifBlank { url.removePrefix("https://") },
+                        subtitle = sp.message,
+                        art = SettingsArts.Telegram,
+                    ) { platform.openUri(url) }
+                }
+            }
         }
         AboutLicensesLink(stringResource(Res.string.dani_licenses), onLicenses)
     }

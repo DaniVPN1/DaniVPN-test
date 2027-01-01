@@ -2008,6 +2008,9 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     // ---- Dan.vpn: free configs group (free_configs.enc, edited from docs/configs/) -----------
 
+    /** Where free_configs.enc is read from (the platform may point test builds elsewhere). */
+    var freeConfigsUrl: String = dev.cluvex.zedsecure.brand.BrandConfig.FREE_CONFIGS_URL
+
     /** Supplies the 32-byte free-configs key (the platform rebuilds it from its shares); null = no key. */
     var freeConfigsKey: (() -> ByteArray?)? = null
 
@@ -2028,6 +2031,9 @@ class ConfigRepository(private val store: KeyValueStore) {
         }
     }.getOrNull()
 
+    /** One entry of free_configs.enc: a share/subscription link, or the text of an .ovpn file. */
+    private data class FreeItem(val name: String, val text: String, val ovpn: Boolean)
+
     private val freeLock = kotlinx.coroutines.sync.Mutex()
     private var freeLastSync = 0L
 
@@ -2046,7 +2052,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             val now = currentTimeMillis()
             if (!force && now - freeLastSync < 10 * 60_000L) return@withContext 0
             val response = runCatching {
-                fetch(dev.cluvex.zedsecure.brand.BrandConfig.FREE_CONFIGS_URL + "?t=" + (now / 60_000L), AppInfo.userAgent, quick = true)
+                fetch(freeConfigsUrl + "?t=" + (now / 60_000L), AppInfo.userAgent, quick = true)
             }.getOrNull() ?: return@withContext 0
             if (response.code !in 200..299) return@withContext 0
             // Could not decrypt: keep the current group as it is.
@@ -2054,11 +2060,23 @@ class ConfigRepository(private val store: KeyValueStore) {
             val root = runCatching {
                 kotlinx.serialization.json.Json.parseToJsonElement(plain) as kotlinx.serialization.json.JsonObject
             }.getOrNull() ?: return@withContext 0
+            // Sponsor messages live in the same encrypted file (home banner).
+            runCatching {
+                dev.cluvex.zedsecure.brand.DaniSponsors.update(
+                    dev.cluvex.zedsecure.brand.DaniSponsors.parse(root["sponsors"]),
+                )
+            }
             val items = (root["items"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
                 val o = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
-                val uri = (o["uri"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                val type = (o["type"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.lowercase().orEmpty()
                 val name = (o["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
-                if (uri.isEmpty()) null else name to uri
+                if (type == "ovpn") {
+                    val content = (o["content"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                    if (content.isBlank()) null else FreeItem(name, content, ovpn = true)
+                } else {
+                    val uri = (o["uri"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
+                    if (uri.isEmpty()) null else FreeItem(name, uri, ovpn = false)
+                }
             }
             freeLastSync = now
             val previous = _profiles.value.filter { it.subscriptionId == groupId }
@@ -2075,7 +2093,14 @@ class ConfigRepository(private val store: KeyValueStore) {
             val staging = STAGING + groupId
             _profiles.update { list -> list.filterNot { it.subscriptionId == staging } }
             var added = 0
-            for ((name, uri) in items) {
+            for (item in items) {
+                val name = item.name
+                if (item.ovpn) {
+                    // An uploaded .ovpn file: one OpenVPN profile; a broken file is skipped.
+                    if (addOvpn(item.text, name = name.ifBlank { null }, subscriptionId = staging).isSuccess) added += 1
+                    continue
+                }
+                val uri = item.text
                 val text = if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
                     val body = runCatching { fetch(uri, null) }.getOrNull()?.takeIf { it.code in 200..299 }?.body
                     if (body == null) {

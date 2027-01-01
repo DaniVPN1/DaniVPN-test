@@ -32,6 +32,7 @@ class AppContainer(context: Context) {
     init {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
         runCatching { dev.cluvex.zedsecure.brand.DaniAnnouncements.store = AndroidKeyValueStore(context, "dani_brand") }
+        runCatching { dev.cluvex.zedsecure.brand.DaniSponsors.store = AndroidKeyValueStore(context, "dani_brand") }
         dev.cluvex.zedsecure.core.SshHostKeys.attach(AndroidKeyValueStore(context, "zed_ssh_keys"))
 
         AppInfo.versionName = BuildConfig.VERSION_NAME
@@ -138,6 +139,7 @@ class AppContainer(context: Context) {
 
         // Dan.vpn: the operator's free configs group (free_configs.enc, encrypted), synced on launch.
         configRepository.freeConfigsKey = { dev.cluvex.zedsecure.core.FreeConfigsKey.key() }
+        dev.cluvex.zedsecure.BuildConfig.DANI_FREE_URL.takeIf { it.startsWith("https://") }?.let { configRepository.freeConfigsUrl = it }
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 settingsRepository.settings
@@ -153,7 +155,12 @@ class AppContainer(context: Context) {
         }
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             kotlinx.coroutines.delay(3_000)
-            runCatching { configRepository.syncFreeConfigs(force = true) }
+            val added = runCatching { configRepository.syncFreeConfigs(force = true) }.getOrDefault(-1)
+            val free = configRepository.profiles.value.filter { it.subscriptionId == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID }
+            android.util.Log.i(
+                "Dan.vpn",
+                "free configs sync: added=$added group=${free.size} sponsors=${dev.cluvex.zedsecure.brand.DaniSponsors.all.value.size} active=${dev.cluvex.zedsecure.brand.DaniSponsors.active().size}",
+            )
         }
 
         scope.launch {

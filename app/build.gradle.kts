@@ -45,6 +45,9 @@ android {
         val fk2 = providers.environmentVariable("DANI_FK2").orElse("").get()
         buildConfigField("String", "DANI_FK1", "\"$fk1\"")
         buildConfigField("String", "DANI_FK2", "\"$fk2\"")
+        // Emulator smoke builds only: read the free configs from a test file instead (empty = the real one).
+        val freeUrl = providers.environmentVariable("DANI_FREE_URL").orElse("").get()
+        buildConfigField("String", "DANI_FREE_URL", "\"$freeUrl\"")
     }
 
     signingConfigs {

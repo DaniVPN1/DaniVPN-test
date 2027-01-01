@@ -393,6 +393,7 @@ fun HomeScreen(
                     .onSizeChanged { danLineH = with(danDensity) { it.height.toDp() } },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                dev.cluvex.zedsecure.brand.DaniSponsorBanner()
                 dev.cluvex.zedsecure.brand.DaniSubscriptionLine()
                 // Styles without the globe show the connected country as a flag badge in the status area.
                 if (design != AppDesign.Noir) {

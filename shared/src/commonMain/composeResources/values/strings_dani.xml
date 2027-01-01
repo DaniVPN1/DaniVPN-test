@@ -27,4 +27,7 @@
     <string name="noir_customize_ground_navy">Navy</string>
     <string name="dani_licenses">Open-source licenses</string>
     <string name="dani_connected_to">Connected to %1$s</string>
+    <string name="dani_sponsors">Sponsors</string>
+    <string name="dani_sponsor_join">Join</string>
+    <string name="dani_sponsor_close">Close</string>
 </resources>
