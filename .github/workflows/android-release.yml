@@ -89,7 +89,12 @@ jobs:
             echo "storePassword=$KEYSTORE_PASSWORD"; echo "keyPassword=$KEY_PASSWORD"; echo "keyAlias=$KEY_ALIAS"; } > keystore.properties
 
       - name: Build
-        run: ./gradlew --no-configuration-cache :app:assembleRelease
+        env:
+          DANI_FK1: ${{ secrets.DANI_FK1 }}
+          DANI_FK2: ${{ secrets.DANI_FK2 }}
+        run: |
+          [ -n "$DANI_FK1" ] && [ -n "$DANI_FK2" ] || { echo "::error::DANI_FK1/DANI_FK2 secrets (free configs key) are missing"; exit 1; }
+          ./gradlew --no-configuration-cache :app:assembleRelease
 
       - name: Name, universal ARM APK, verify signatures
         run: |

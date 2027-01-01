@@ -25,8 +25,12 @@ object BrandConfig {
     const val SUPPORT_URL = BOT_URL
     const val CHANNEL_URL = "https://t.me/V2RayConfing7"
 
-    /** Free configs group, edited from docs/configs/ (GitHub Pages admin). Never shown in the UI. */
-    const val FREE_CONFIGS_URL = "https://raw.githubusercontent.com/$REPO_SLUG/main/free_configs.json"
+    /**
+     * Free configs group, edited from docs/configs/ (GitHub Pages admin). Never shown in the UI.
+     * The file is encrypted: base64(12-byte IV || AES-256-GCM ciphertext+tag), AAD [FREE_CONFIGS_AAD].
+     */
+    const val FREE_CONFIGS_URL = "https://raw.githubusercontent.com/$REPO_SLUG/main/free_configs.enc"
+    const val FREE_CONFIGS_AAD = "dan-free-v1"
     const val FREE_GROUP_ID = "dani-free-configs"
 
     /** Group name the operator's own (locked) servers are shown under. */

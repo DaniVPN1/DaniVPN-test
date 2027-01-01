@@ -2006,7 +2006,27 @@ class ConfigRepository(private val store: KeyValueStore) {
         return placed.size
     }
 
-    // ---- Dan.vpn: free configs group (free_configs.json, edited from docs/configs/) ----------
+    // ---- Dan.vpn: free configs group (free_configs.enc, edited from docs/configs/) -----------
+
+    /** Supplies the 32-byte free-configs key (the platform rebuilds it from its shares); null = no key. */
+    var freeConfigsKey: (() -> ByteArray?)? = null
+
+    /** Decrypts free_configs.enc; null on any failure (wrong key, damaged file, no key). */
+    private fun decryptFreeConfigs(body: String): String? = runCatching {
+        val key = freeConfigsKey?.invoke() ?: return null
+        try {
+            val blob = Base64.decode(body.filterNot { it.isWhitespace() })
+            if (key.size != 32 || blob.size < 12 + 16) return null
+            dev.cluvex.zedsecure.crypto.soft.SoftAesGcm.decrypt(
+                key,
+                blob.copyOfRange(0, 12),
+                dev.cluvex.zedsecure.brand.BrandConfig.FREE_CONFIGS_AAD.encodeToByteArray(),
+                blob.copyOfRange(12, blob.size),
+            ).decodeToString()
+        } finally {
+            key.fill(0)
+        }
+    }.getOrNull()
 
     private val freeLock = kotlinx.coroutines.sync.Mutex()
     private var freeLastSync = 0L
@@ -2029,8 +2049,10 @@ class ConfigRepository(private val store: KeyValueStore) {
                 fetch(dev.cluvex.zedsecure.brand.BrandConfig.FREE_CONFIGS_URL + "?t=" + (now / 60_000L), AppInfo.userAgent, quick = true)
             }.getOrNull() ?: return@withContext 0
             if (response.code !in 200..299) return@withContext 0
+            // Could not decrypt: keep the current group as it is.
+            val plain = decryptFreeConfigs(response.body) ?: return@withContext 0
             val root = runCatching {
-                kotlinx.serialization.json.Json.parseToJsonElement(response.body) as kotlinx.serialization.json.JsonObject
+                kotlinx.serialization.json.Json.parseToJsonElement(plain) as kotlinx.serialization.json.JsonObject
             }.getOrNull() ?: return@withContext 0
             val items = (root["items"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
                 val o = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null

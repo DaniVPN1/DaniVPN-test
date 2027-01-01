@@ -40,6 +40,11 @@ android {
         val bk2 = providers.environmentVariable("DANI_BK2").orElse("").get()
         buildConfigField("String", "DANI_BK1", "\"$bk1\"")
         buildConfigField("String", "DANI_BK2", "\"$bk2\"")
+        // Shares of the fixed free-configs key (free_configs.enc); CI secrets DANI_FK1/DANI_FK2, empty locally.
+        val fk1 = providers.environmentVariable("DANI_FK1").orElse("").get()
+        val fk2 = providers.environmentVariable("DANI_FK2").orElse("").get()
+        buildConfigField("String", "DANI_FK1", "\"$fk1\"")
+        buildConfigField("String", "DANI_FK2", "\"$fk2\"")
     }
 
     signingConfigs {

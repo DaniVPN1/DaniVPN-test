@@ -52,7 +52,7 @@ jobs:
           while IFS='=' read -r k v; do echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done < "$tmp/keys.env"
           rm -rf "$tmp"
       - name: Build release (x86_64 split, debug-signed)
-        env: { DANI_EMU_X86: "1" }
+        env: { DANI_EMU_X86: "1", DANI_FK1: "${{ secrets.DANI_FK1 }}", DANI_FK2: "${{ secrets.DANI_FK2 }}" }
         run: ./gradlew --no-configuration-cache :app:assembleRelease
       - run: |
           rm -f app/src/main/assets/builtin/servers.bin

@@ -136,7 +136,8 @@ class AppContainer(context: Context) {
             }
         }
 
-        // Dan.vpn: the operator's free configs group (free_configs.json), synced on launch.
+        // Dan.vpn: the operator's free configs group (free_configs.enc, encrypted), synced on launch.
+        configRepository.freeConfigsKey = { dev.cluvex.zedsecure.core.FreeConfigsKey.key() }
         scope.launch(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 settingsRepository.settings
