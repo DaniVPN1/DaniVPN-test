@@ -108,13 +108,83 @@ def back(n=1):
         time.sleep(1.5)
 
 
+def raw_nodes():
+    """(text, desc, enabled, cx, cy) for every node of the current screen."""
+    adb("shell", "rm", "-f", "/sdcard/u.xml")
+    adb("shell", "uiautomator", "dump", "/sdcard/u.xml", timeout=30)
+    xml = adb("shell", "cat", "/sdcard/u.xml")
+    out = []
+    try:
+        root = ET.fromstring(xml)
+    except Exception:  # noqa
+        return out
+    for n in root.iter("node"):
+        b = re.findall(r"\d+", n.get("bounds", ""))
+        if len(b) != 4:
+            continue
+        x1, y1, x2, y2 = map(int, b)
+        out.append((n.get("text") or "", n.get("content-desc") or "", n.get("enabled"), (x1 + x2) // 2, (y1 + y2) // 2))
+    return out
+
+
+def lock_check():
+    """Free configs (admin site) must be locked like the built-in servers."""
+    if not (tap(r"^(Servers|سرورها)$", 3)):
+        adb("shell", "input", "tap", str(int(W * 0.40)), str(int(H * 0.92)))
+        time.sleep(3)
+    shot("08-servers")
+    texts = [t or d for t, d, *_ in raw_nodes() if (t or d)]
+    log("servers texts:", texts[:120])
+    leaks = [t for t in texts if re.search(r"(vless|vmess|trojan|ss|hy2|hysteria2?)://|remote\s+\S+\s+\d+", t, re.I)]
+    log("LOCK-CHECK raw-uri-on-screen:", "LEAK " + str(leaks[:3]) if leaks else "none")
+    target = None
+    for name in (r"^Test VLESS", r"^Test OpenVPN"):
+        target = scroll_to(name, swipes=8)
+        if target:
+            break
+    if not target:
+        log("LOCK-CHECK free config not found on the Servers screen")
+        return
+    log("LOCK-CHECK long-press", target)
+    adb("shell", "input", "swipe", str(target[0]), str(target[1]), str(target[0]), str(target[1]), "1200")
+    time.sleep(2.5)
+    shot("09-free-config-menu")
+    menu = raw_nodes()
+    def state(rx):
+        hits = [e for t, d, e, *_ in menu if re.search(rx, t or d or "", re.I)]
+        return "absent" if not hits else ("enabled" if "true" in hits else "disabled")
+    res = {k: state(v) for k, v in {
+        "share": r"^(Share|اشتراک)", "qr": r"QR", "edit": r"^(Edit|ویرایش)$", "rename": r"^(Rename|تغییر نام)",
+        "move": r"^(Move to group|انتقال)", "delete": r"^(Delete|حذف)$", "ping": r"(TCP|ping|پینگ)"}.items()}
+    blocked = all(res[k] != "enabled" for k in ("share", "qr", "edit", "rename", "move", "delete"))
+    log("LOCK-CHECK menu:", res, "=> BLOCKED" if blocked else "=> NOT BLOCKED")
+    # Tapping the (disabled) Edit item must not open an editor.
+    hit = find(r"^(Edit|ویرایش)$")
+    if hit:
+        adb("shell", "input", "tap", str(hit[0]), str(hit[1]))
+        time.sleep(2)
+    shot("10-after-edit-tap")
+    after = [t or d for t, d, *_ in raw_nodes() if (t or d)]
+    opened = any(re.search(r"://|^(Address|Port|UUID|آدرس|پورت)$", t) for t in after)
+    log("LOCK-CHECK editor opened:", "YES (FAIL)" if opened else "no")
+    back(1)
+
+
 # 1. Onboarding -> Home
 shot("01-first-screen")
 for _ in range(3):
     if not tap(r"^(Skip|رد شدن|پرش)$", 3):
         break
-time.sleep(2)
+time.sleep(4)
+shot("01a-update-dialog")
+ut = [t or d for t, d, *_ in nodes() if (t or d)]
+log("UPDATE-CHECK dialog texts:", ut[:40])
+log("UPDATE-CHECK dialog:", "shown" if any(re.search(r"Update available|به‌روزرسانی جدید", t) for t in ut) else "NOT shown",
+    "| later button:", "yes" if any(re.fullmatch(r"(Later|بعداً)", t) for t in ut) else "no")
+tap(r"^(Later|بعداً)$", 3)
 shot("01b-home-sponsor-banner")
+bt = [t or d for t, d, *_ in nodes() if (t or d)]
+log("UPDATE-CHECK banner:", "shown" if any(re.search(r"\(v\d", t) for t in bt) else "NOT shown")
 log("home first texts:", [t or d for t, d, *_ in nodes() if (t or d)][:80])
 for _ in range(4):  # tour / permission / announcement dialogs (also closes sponsor banner items)
     if not tap(r"^(Skip|Skip tour|Not now|Later|Close|OK|Got it|Done|Allow|Don.t allow)$", 2):
@@ -122,6 +192,14 @@ for _ in range(4):  # tour / permission / announcement dialogs (also closes spon
 time.sleep(3)
 shot("02-home-idle")
 log("home idle texts:", [t or d for t, d, *_ in nodes() if (t or d)][:80])
+
+try:
+    lock_check()
+except Exception as e:  # noqa
+    log("lock_check error", e)
+adb("shell", "monkey", "-p", "com.danivpn.app", "-c", "android.intent.category.LAUNCHER", "1")
+time.sleep(3)
+tap(r"^(Home|خانه)$", 2)
 
 # 3. Settings -> About -> Licenses
 def open_settings():

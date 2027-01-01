@@ -30,4 +30,8 @@
     <string name="dani_sponsors">Sponsors</string>
     <string name="dani_sponsor_join">Join</string>
     <string name="dani_sponsor_close">Close</string>
+    <string name="dani_update_title">Update available</string>
+    <string name="dani_update_button">Update</string>
+    <string name="dani_update_later">Later</string>
+    <string name="dani_update_message">A new version of Dan.vpn is available.</string>
 </resources>

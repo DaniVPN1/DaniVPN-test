@@ -37,9 +37,18 @@ data class UpdateInfo(
     val releaseNotes: String,
     val downloadUrl: String? = null,
     val assets: Map<String, String> = emptyMap(),
+    /** Build number from the release notes marker "versionCode: N" (0 = none). */
+    val versionCode: Int = 0,
 )
 
 object UpdateChecker {
+    /** Newer version name, or the same name with a higher build number (e.g. 1.0.4 code 6 over code 5). */
+    fun isNewer(info: UpdateInfo): Boolean {
+        val byName = compareVersions(info.versionName, AppInfo.versionName)
+        if (byName != 0) return byName > 0
+        return info.versionCode > 0 && AppInfo.versionCode > 0 && info.versionCode > AppInfo.versionCode
+    }
+
     private const val BROWSER_UA =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
             "Chrome/124.0.0.0 Safari/537.36"
@@ -99,7 +108,10 @@ object UpdateChecker {
                     assets.entries.firstOrNull { (it.key.startsWith("Dan.vpn-") || it.key.startsWith("DaniVPN-")) && it.key.endsWith(suffix) }?.value
                 }
         }
+        val code = Regex("""versionCode\s*[:=]\s*(\d+)""").find(root.text("body").orEmpty())
+            ?.groupValues?.get(1)?.toIntOrNull() ?: 0
         return UpdateInfo(
+            versionCode = code,
             versionName = version,
             releaseNotes = releaseNotesFrom(root.text("body").orEmpty()),
             downloadUrl = apk ?: root.text("html_url") ?: GitHubReleases.LATEST_URL,

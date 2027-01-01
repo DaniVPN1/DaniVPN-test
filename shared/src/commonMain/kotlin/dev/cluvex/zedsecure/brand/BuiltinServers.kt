@@ -78,7 +78,7 @@ object BuiltinServers {
 
     /** Pings the built-in servers and selects the fastest one (fresh installs only). */
     private suspend fun autoPick(repository: ConfigRepository, store: KeyValueStore, delayUrl: String) {
-        val builtin = repository.profiles.value.filter { it.isBuiltin }
+        val builtin = repository.profiles.value.filter { it.isBuiltinGroup }
         if (builtin.isEmpty()) return
         // Point at a built-in server right away so the first tap connects to one.
         if (repository.activeProfile() == null) repository.setActive(builtin.first().id)
@@ -97,10 +97,10 @@ object BuiltinServers {
             onFinished = {
                 finished = true
                 val fastest = repository.profiles.value
-                    .filter { it.isBuiltin && (it.lastPingMs ?: 0) > 0 }
+                    .filter { it.isBuiltinGroup && (it.lastPingMs ?: 0) > 0 }
                     .minByOrNull { it.lastPingMs ?: Int.MAX_VALUE }
                 val current = repository.activeProfile()
-                if (fastest != null && (current == null || current.isBuiltin)) {
+                if (fastest != null && (current == null || current.isBuiltinGroup)) {
                     repository.setActive(fastest.id)
                 }
                 if (fastest != null) store.putBoolean(KEY_AUTOPICKED, true)

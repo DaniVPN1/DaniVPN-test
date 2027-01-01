@@ -32,7 +32,10 @@ data class Subscription(
     val webPageUrl: String? = null,
 ) {
     /** Operator ("Dan.vpn") subscription or bundled group: locked, link never shown. */
-    val isBuiltin: Boolean get() = id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)
+    val isBuiltinGroup: Boolean get() = id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)
+
+    /** Built-in group or the operator's free configs group: locked, never shown, edited or exported. */
+    val isBuiltin: Boolean get() = isBuiltinGroup || id == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID
 
     val used: Long? get() = if (upload == null && download == null) null else (upload ?: 0L) + (download ?: 0L)
 }

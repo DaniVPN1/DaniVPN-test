@@ -120,7 +120,7 @@ fun VaultScreen(
 
     val sources = remember(profiles) {
         profiles.filter { p ->
-            !p.isLocked && !p.isProxyChain && !p.isCrossChain && !p.isAutoSelect && p.rawPayload() != null
+            !p.isLocked && !p.isBuiltin && !p.isProxyChain && !p.isCrossChain && !p.isAutoSelect && p.rawPayload() != null
         }
     }
     var showCreate by remember { mutableStateOf(false) }

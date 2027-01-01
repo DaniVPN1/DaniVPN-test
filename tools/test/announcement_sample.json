@@ -1,0 +1,21 @@
+{
+  "id": "",
+  "enabled": false,
+  "title": "",
+  "message": "",
+  "button_text": "",
+  "button_url": "",
+  "level": "info",
+  "items": [],
+  "update_notices": [
+    {
+      "id": "u-smoke",
+      "enabled": true,
+      "version": "1.0.5",
+      "build": 0,
+      "message": "Smoke test: a new version of Dan.vpn is available.",
+      "url": "https://github.com/Danvpn2/Dan.vpn/releases/latest",
+      "mandatory": false
+    }
+  ]
+}

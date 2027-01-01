@@ -22,10 +22,12 @@ val zedVersion = (project.property("danivpn.versionName") as String).substringBe
 val generateVersion = tasks.register("generateVersion") {
     val out = layout.buildDirectory.dir("generated/version")
     val version = zedVersion
+    val code = (project.property("danivpn.versionCode") as String).trim()
     // Dan.vpn: shares of the free-configs key (CI secrets DANI_FK1/DANI_FK2); empty locally, never in source.
     val fk1 = providers.environmentVariable("DANI_FK1").orElse("").get()
     val fk2 = providers.environmentVariable("DANI_FK2").orElse("").get()
     inputs.property("version", version)
+    inputs.property("code", code)
     inputs.property("fk", (fk1 + fk2).hashCode())
     outputs.dir(out)
     doLast {
@@ -33,6 +35,7 @@ val generateVersion = tasks.register("generateVersion") {
         dir.mkdirs()
         dir.resolve("BuildVersion.kt").writeText(
             "package dev.cluvex.zedsecure.desktop\n\ninternal const val BUILD_VERSION = \"$version\"\n" +
+                "internal const val BUILD_CODE = $code\n" +
                 "internal const val DANI_FK1 = \"$fk1\"\ninternal const val DANI_FK2 = \"$fk2\"\n",
         )
     }

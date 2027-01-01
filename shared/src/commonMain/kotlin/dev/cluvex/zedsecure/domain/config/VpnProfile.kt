@@ -213,7 +213,17 @@ data class VpnProfile(
         (source as? ProfileSource.CrossChain)?.let { it.innerId to it.outerId }
 
     /** Operator ("Dan.vpn") servers: never editable, deletable or shareable. */
-    val isBuiltin: Boolean get() = subscriptionId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)
+    /** Only the operator's built-in "Dan.vpn" group (sync/auto-select logic). */
+    val isBuiltinGroup: Boolean get() = subscriptionId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)
+
+    /** Server from the operator's free configs group (admin site: links and .ovpn files), incl. while staged. */
+    val isFreeConfig: Boolean get() = subscriptionId.endsWith(dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID)
+
+    /**
+     * Operator-locked server (built-in group or free configs group): name, country and ping only;
+     * no details, edit, copy, share, QR, export or backup.
+     */
+    val isBuiltin: Boolean get() = isBuiltinGroup || isFreeConfig
 
     val isEditable: Boolean get() = !isLocked && !isBuiltin
 

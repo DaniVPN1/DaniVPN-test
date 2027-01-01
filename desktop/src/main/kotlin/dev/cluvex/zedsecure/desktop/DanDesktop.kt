@@ -23,6 +23,8 @@ internal object DanDesktop {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
         runCatching { dev.cluvex.zedsecure.brand.DaniAnnouncements.store = DesktopKeyValueStore("dani_brand") }
         runCatching { dev.cluvex.zedsecure.brand.DaniSponsors.store = DesktopKeyValueStore("dani_sponsors") }
+        runCatching { dev.cluvex.zedsecure.brand.DaniUpdateNotices.store = DesktopKeyValueStore("dani_updates") }
+        System.getenv("DANI_ANNOUNCE_URL")?.takeIf { it.startsWith("https://") }?.let { dev.cluvex.zedsecure.brand.DaniAnnouncements.url = it }
 
         configRepository.freeConfigsKey = { freeConfigsKey() }
         System.getenv("DANI_FREE_URL")?.takeIf { it.startsWith("https://") }?.let { configRepository.freeConfigsUrl = it }

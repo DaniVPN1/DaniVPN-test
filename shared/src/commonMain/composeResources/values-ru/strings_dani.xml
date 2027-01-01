@@ -30,4 +30,8 @@
     <string name="dani_sponsors">Спонсоры</string>
     <string name="dani_sponsor_join">Вступить</string>
     <string name="dani_sponsor_close">Закрыть</string>
+    <string name="dani_update_title">Доступно обновление</string>
+    <string name="dani_update_button">Обновить</string>
+    <string name="dani_update_later">Позже</string>
+    <string name="dani_update_message">Доступна новая версия Dan.vpn.</string>
 </resources>

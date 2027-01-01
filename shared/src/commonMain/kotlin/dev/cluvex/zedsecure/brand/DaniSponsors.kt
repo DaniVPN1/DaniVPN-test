@@ -40,6 +40,8 @@ import dev.cluvex.zedsecure.platform.currentTimeMillis
 import dev.cluvex.zedsecure.shared.resources.Res
 import dev.cluvex.zedsecure.shared.resources.dani_sponsor_close
 import dev.cluvex.zedsecure.shared.resources.dani_sponsor_join
+import dev.cluvex.zedsecure.shared.resources.dani_update_button
+import dev.cluvex.zedsecure.shared.resources.dani_update_message
 import dev.cluvex.zedsecure.ui.platform.LocalPlatform
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,6 +142,10 @@ object DaniSponsors {
 fun DaniSponsorBanner(modifier: Modifier = Modifier) {
     val all by DaniSponsors.all.collectAsState()
     val dismissed by DaniSponsors.dismissed.collectAsState()
+    val notices by DaniUpdateNotices.all.collectAsState()
+    val noticeClosed by DaniUpdateNotices.bannerClosed.collectAsState()
+    val updateMessage = stringResource(Res.string.dani_update_message)
+    val updateButton = stringResource(Res.string.dani_update_button)
     var now by remember { mutableLongStateOf(currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -147,7 +153,11 @@ fun DaniSponsorBanner(modifier: Modifier = Modifier) {
             now = currentTimeMillis()
         }
     }
-    val active = remember(all, dismissed, now) { all.filter { it.activeAt(now) && it.fingerprint !in dismissed } }
+    val active = remember(all, dismissed, now, notices, noticeClosed, updateMessage, updateButton) {
+        // The active update notice is always the first item.
+        listOfNotNull(DaniUpdateNotices.bannerItem(notices, noticeClosed, updateMessage, updateButton)) +
+            all.filter { it.activeAt(now) && it.fingerprint !in dismissed }
+    }
     if (active.isEmpty()) return
     var index by remember { mutableIntStateOf(0) }
     LaunchedEffect(active.size) {
@@ -211,7 +221,11 @@ fun DaniSponsorBanner(modifier: Modifier = Modifier) {
                 Modifier
                     .size(32.dp)
                     .clip(CircleShape)
-                    .clickable { DaniSponsors.dismiss(item) }
+                    .clickable {
+                        val notice = DaniUpdateNotices.current()
+                        if (notice != null && item.id == DaniUpdateNotices.key(notice)) DaniUpdateNotices.closeBanner(notice)
+                        else DaniSponsors.dismiss(item)
+                    }
                     .semantics { contentDescription = closeLabel },
                 contentAlignment = Alignment.Center,
             ) {

@@ -33,9 +33,12 @@ class AppContainer(context: Context) {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
         runCatching { dev.cluvex.zedsecure.brand.DaniAnnouncements.store = AndroidKeyValueStore(context, "dani_brand") }
         runCatching { dev.cluvex.zedsecure.brand.DaniSponsors.store = AndroidKeyValueStore(context, "dani_brand") }
+        runCatching { dev.cluvex.zedsecure.brand.DaniUpdateNotices.store = AndroidKeyValueStore(context, "dani_brand") }
+        BuildConfig.DANI_ANNOUNCE_URL.takeIf { it.startsWith("https://") }?.let { dev.cluvex.zedsecure.brand.DaniAnnouncements.url = it }
         dev.cluvex.zedsecure.core.SshHostKeys.attach(AndroidKeyValueStore(context, "zed_ssh_keys"))
 
         AppInfo.versionName = BuildConfig.VERSION_NAME
+        AppInfo.versionCode = BuildConfig.VERSION_CODE
 
         DeviceIdentity.id = runCatching {
             android.provider.Settings.Secure.getString(

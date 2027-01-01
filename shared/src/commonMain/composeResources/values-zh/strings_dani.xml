@@ -3,4 +3,8 @@
     <string name="dani_sponsors">赞助频道</string>
     <string name="dani_sponsor_join">加入</string>
     <string name="dani_sponsor_close">关闭</string>
+    <string name="dani_update_title">有可用更新</string>
+    <string name="dani_update_button">更新</string>
+    <string name="dani_update_later">稍后</string>
+    <string name="dani_update_message">Dan.vpn 有新版本。</string>
 </resources>

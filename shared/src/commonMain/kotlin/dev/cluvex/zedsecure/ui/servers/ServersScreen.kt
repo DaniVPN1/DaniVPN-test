@@ -395,12 +395,12 @@ fun ServersScreen(
     val servers = profiles.filterNot { it.isLocked }
 
     val chainCandidates = servers.filter {
-        it.rawPayload() != null && (!it.isCustom || it.isServerless) && !it.isManagedTunnel && !it.isProxyChain &&
+        !it.isBuiltin && it.rawPayload() != null && (!it.isCustom || it.isServerless) && !it.isManagedTunnel && !it.isProxyChain &&
             !it.isSingBoxConfig
     }
 
     val spoofCandidates = servers.filter {
-        it.rawPayload() != null && !it.isManagedTunnel && !it.isProxyChain &&
+        !it.isBuiltin && it.rawPayload() != null && !it.isManagedTunnel && !it.isProxyChain &&
             !it.isCrossChain && !it.isSniSpoof && !it.isIkev2
     }
     val crossCarriers = servers.filter { it.canCarryChain && !it.isCrossChain && !it.isBuiltin }

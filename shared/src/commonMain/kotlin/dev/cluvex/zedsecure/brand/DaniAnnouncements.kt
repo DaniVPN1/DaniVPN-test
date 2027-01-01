@@ -40,6 +40,9 @@ object DaniAnnouncements {
     /** Set once at startup by the platform. */
     var store: KeyValueStore? = null
 
+    /** announcement.json location (smoke builds may point to a test file). */
+    var url: String = BrandConfig.ANNOUNCEMENT_URL
+
     private var fetched = false
 
     /** Ids already closed by the user (newline separated; the old single-id value still reads). */
@@ -55,7 +58,7 @@ object DaniAnnouncements {
         val result = runCatching {
             val r = httpJson(
                 method = "GET",
-                url = BrandConfig.ANNOUNCEMENT_URL,
+                url = url + (if ('?' in url) "&" else "?") + "t=" + (dev.cluvex.zedsecure.platform.currentTimeMillis() / 60_000L),
                 headers = mapOf("User-Agent" to AppInfo.userAgent, "Cache-Control" to "no-cache"),
                 body = null,
                 connectTimeoutMs = 10_000,
@@ -63,6 +66,8 @@ object DaniAnnouncements {
             )
             if (r.code !in 200..299) return@runCatching null
             val root = json.parseToJsonElement(r.body) as? JsonObject ?: return@runCatching null
+            // Update notices (version / message / link / mandatory) live in the same file.
+            runCatching { DaniUpdateNotices.update(DaniUpdateNotices.parse(root["update_notices"])) }
             val list = root["items"] as? JsonArray
             if (list != null) {
                 list.mapNotNull { el ->
@@ -89,6 +94,7 @@ object DaniAnnouncements {
 /** Shows each current announcement once per id, one after another. [trigger] re-tries the fetch. */
 @Composable
 fun DaniAnnouncementHost(trigger: Any? = null) {
+    DaniUpdateNoticeHost()
     var queue by remember { mutableStateOf<List<DaniAnnouncement>>(emptyList()) }
     LaunchedEffect(trigger) {
         if (queue.isEmpty()) {

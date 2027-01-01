@@ -840,6 +840,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     fun shareLinkOf(profile: VpnProfile): String? {
         if (profile.isBuiltin) return null
+        if (profile.source is ProfileSource.Sealed) return null
         val src = profile.source
         val memberIds = when (src) {
             is ProfileSource.ProxyChain -> src.memberIds
@@ -847,6 +848,7 @@ class ConfigRepository(private val store: KeyValueStore) {
             else -> return profile.rawPayload()
         }
         val byId = _profiles.value.associateBy { it.id }
+        if (memberIds.any { byId[it]?.isBuiltin == true }) return null
         val members = memberIds.map { id ->
             val member = byId[id] ?: return null
 
@@ -1396,6 +1398,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     fun moveToGroup(profileIds: Collection<String>, groupId: String) {
         if (groupId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
+        if (groupId == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID) return
         val builtinIds = _profiles.value.filter { it.isBuiltin }.mapTo(HashSet()) { it.id }
         val ids = profileIds.toSet() - builtinIds
         if (ids.isEmpty()) return
@@ -1433,6 +1436,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         preset: dev.cluvex.zedsecure.domain.config.SubscriptionPreset? = null,
     ) {
         if (id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
+        if (id == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID) return
         val trimmedName = newName.trim()
         val trimmedUa = userAgent?.trim()?.takeIf { it.isNotBlank() }
         val trimmedUrl = newUrl?.trim()?.takeIf { it.isNotBlank() }
@@ -1533,6 +1537,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     fun removeSubscription(id: String, alsoRemoveServers: Boolean = true) {
         if (id.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
+        if (id == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID) return
         _subscriptions.value = _subscriptions.value.filterNot { it.id == id }
         persistSubscriptions()
         if (alsoRemoveServers) removeAll { it.subscriptionId == id }
@@ -1923,7 +1928,9 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     /** Seals plain profiles of a built-in subscription right after a refresh. */
     private fun sealBuiltinGroup(groupId: String) {
-        if (!groupId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX)) return
+        if (!groupId.startsWith(dev.cluvex.zedsecure.brand.BrandConfig.BUILTIN_ID_PREFIX) &&
+            groupId != dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID
+        ) return
         val now = currentTimeMillis()
         _profiles.update { list ->
             list.map { p ->
@@ -1955,7 +1962,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         val updated = existing?.copy(name = name, url = url, enabled = true)
             ?: Subscription(id = id, name = name, url = url)
         val others = current.filterNot { it.id == id }
-        val (builtins, users) = others.partition { it.isBuiltin }
+        val (builtins, users) = others.partition { it.isBuiltinGroup }
         val next = builtins + updated + users
         if (next != current) {
             _subscriptions.value = next
@@ -1965,7 +1972,7 @@ class ConfigRepository(private val store: KeyValueStore) {
 
     /** Drops built-in subscriptions that are no longer listed in BrandConfig. */
     fun pruneBuiltinSubscriptions(keep: Set<String>) {
-        val doomed = _subscriptions.value.filter { it.isBuiltin && it.id !in keep }.map { it.id }.toSet()
+        val doomed = _subscriptions.value.filter { it.isBuiltinGroup && it.id !in keep }.map { it.id }.toSet()
         if (doomed.isEmpty()) return
         _subscriptions.value = _subscriptions.value.filterNot { it.id in doomed }
         persistSubscriptions()
@@ -2041,7 +2048,7 @@ class ConfigRepository(private val store: KeyValueStore) {
     var freeGroupName: String = "کانفیگ‌های رایگان"
 
     /**
-     * Mirrors the operator's free config list into its own (normal, editable) group:
+     * Mirrors the operator's free config list into its own locked group (sealed like the built-in servers):
      * new links are added, removed ones are dropped, unchanged ones keep their id and ping.
      * Any network failure leaves the group as it is.
      */
@@ -2049,6 +2056,8 @@ class ConfigRepository(private val store: KeyValueStore) {
         val groupId = dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID
         if (!freeLock.tryLock()) return@withContext 0
         try {
+            // Locked like the built-in servers: seal any plain free server (also ones from older versions).
+            runCatching { sealBuiltinGroup(groupId) }
             val now = currentTimeMillis()
             if (!force && now - freeLastSync < 10 * 60_000L) return@withContext 0
             val response = runCatching {
@@ -2127,13 +2136,14 @@ class ConfigRepository(private val store: KeyValueStore) {
             val group = (existing ?: Subscription(id = groupId, name = freeGroupName, url = ""))
                 .copy(name = freeGroupName, url = "", enabled = true, lastUpdated = now, serverCount = added)
             if (existing == null) {
-                val (builtins, users) = current.partition { it.isBuiltin }
+                val (builtins, users) = current.partition { it.isBuiltinGroup }
                 _subscriptions.value = builtins + group + users
             } else {
                 _subscriptions.value = current.map { if (it.id == groupId) group else it }
             }
             persistSubscriptions()
             commitStaged(groupId, staging, previous)
+            sealBuiltinGroup(groupId)
             if (!activeExists()) setActive(_profiles.value.firstOrNull()?.id)
             added
         } catch (t: Throwable) {

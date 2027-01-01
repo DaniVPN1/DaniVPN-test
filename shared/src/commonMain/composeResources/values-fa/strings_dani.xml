@@ -30,4 +30,8 @@
     <string name="dani_sponsors">کانال‌های حامی</string>
     <string name="dani_sponsor_join">عضویت</string>
     <string name="dani_sponsor_close">بستن</string>
+    <string name="dani_update_title">به‌روزرسانی جدید</string>
+    <string name="dani_update_button">آپدیت</string>
+    <string name="dani_update_later">بعداً</string>
+    <string name="dani_update_message">نسخهٔ جدید Dan.vpn آماده است.</string>
 </resources>

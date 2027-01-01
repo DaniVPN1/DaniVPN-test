@@ -112,7 +112,7 @@ data class SubStatus(
                 ?.let { id -> subs.firstOrNull { it.id == id } }
                 ?.let { of(it) }
             return bySub
-                ?: subs.filter { it.isBuiltin }.firstNotNullOfOrNull { of(it) }
+                ?: subs.filter { it.isBuiltinGroup }.firstNotNullOfOrNull { of(it) }
                 ?: subs.firstNotNullOfOrNull { of(it) }
         }
     }
