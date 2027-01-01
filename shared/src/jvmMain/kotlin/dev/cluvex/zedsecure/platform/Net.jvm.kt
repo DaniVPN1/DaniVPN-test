@@ -65,7 +65,7 @@ internal actual suspend fun httpTimedTransfer(
         connectTimeout = connectTimeoutMs
         readTimeout = readTimeoutMs
         instanceFollowRedirects = true
-        setRequestProperty("User-Agent", "DaniVPN-SpeedTest")
+        setRequestProperty("User-Agent", "Dan.vpn-SpeedTest")
         setRequestProperty("Accept-Encoding", "identity")
     }
     var bytes = 0L

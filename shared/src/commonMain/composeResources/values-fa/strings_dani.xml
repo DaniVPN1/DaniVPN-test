@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="dani_renew">تمدید</string>
+    <string name="dani_github_download">GitHub / دانلود</string>
     <string name="dani_support">پشتیبانی</string>
     <string name="dani_channel">کانال</string>
     <string name="dani_sub_title">اشتراک شما</string>

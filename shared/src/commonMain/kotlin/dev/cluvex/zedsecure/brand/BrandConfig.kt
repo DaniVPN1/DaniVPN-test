@@ -6,14 +6,14 @@ import dev.cluvex.zedsecure.platform.currentTimeMillis
 /**
  * Every Dan.vpn brand constant lives here.
  *
- * To switch from the test repository to the main release, change [REPO_SLUG] only:
- * the in-app update checker and the announcement feed both follow it.
+ * [REPO_SLUG] is the public Dan.vpn repository: the in-app update checker, the announcement
+ * feed and the free configs all follow it.
  */
 object BrandConfig {
     const val APP_NAME = "Dan.vpn"
 
     /** GitHub "owner/repo" that hosts releases and announcement.json. */
-    const val REPO_SLUG = "DaniVPN1/DaniVPN-test"
+    const val REPO_SLUG = "Danvpn2/Dan.vpn"
 
     const val REPO_URL = "https://github.com/$REPO_SLUG"
     const val RELEASES_URL = "$REPO_URL/releases"
@@ -48,7 +48,7 @@ object BrandConfig {
     /** Panels that key on a v2rayNG token keep working (upstream sent v2rayNG/3.3.0). */
     const val V2RAYNG_COMPAT_VERSION = "3.3.0"
 
-    val userAgent: String get() = "DaniVPN/${AppInfo.versionName}"
+    val userAgent: String get() = "Dan.vpn/${AppInfo.versionName}"
 
     /** Warning thresholds for the subscription status line. */
     const val WARN_DAYS = 7

@@ -7,7 +7,7 @@ object AppInfo {
     @Volatile
     var versionName: String = "3.0.9"
 
-    val userAgent: String get() = "DaniVPN/$versionName"
+    val userAgent: String get() = "Dan.vpn/$versionName"
 }
 
 object DeviceIdentity {

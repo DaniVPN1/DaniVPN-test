@@ -46,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val CHANNEL_URL = dev.cluvex.zedsecure.brand.BrandConfig.CHANNEL_URL
 private const val BOT_URL = dev.cluvex.zedsecure.brand.BrandConfig.BOT_URL
+private const val RELEASES_URL = dev.cluvex.zedsecure.brand.BrandConfig.RELEASES_URL
 
 @Composable
 internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier, onLicenses: () -> Unit = {}) {
@@ -68,6 +69,11 @@ internal fun AboutPage(contentPadding: PaddingValues, modifier: Modifier, onLice
                 subtitle = BOT_URL.removePrefix("https://"),
                 art = SettingsArts.Telegram,
             ) { platform.openUri(BOT_URL) }
+            SettingsMenuRow(
+                title = stringResource(Res.string.dani_github_download),
+                subtitle = RELEASES_URL.removePrefix("https://"),
+                art = SettingsArts.GitHub,
+            ) { platform.openUri(RELEASES_URL) }
         }
         AboutLicensesLink(stringResource(Res.string.dani_licenses), onLicenses)
     }

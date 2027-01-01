@@ -349,7 +349,7 @@ class IpDetailsRepository(
         private suspend fun detailsGet(url: String): String = httpGetViaSocks(
             url,
             socksPort = VpnManager.activeSocksPort,
-            userAgent = "DaniVPN",
+            userAgent = "Dan.vpn",
             connectTimeoutMs = TIMEOUT_MS,
             readTimeoutMs = TIMEOUT_MS,
             closeConnection = true,

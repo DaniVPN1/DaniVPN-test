@@ -125,7 +125,7 @@ class GeoAssetsRepository(private val context: Context) : GeoAssets {
             connectTimeout = 15_000
             readTimeout = 60_000
             instanceFollowRedirects = true
-            setRequestProperty("User-Agent", "DaniVPN")
+            setRequestProperty("User-Agent", "Dan.vpn")
         }
         try {
             if (connection.responseCode !in 200..299) {

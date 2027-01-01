@@ -167,7 +167,7 @@ class SshController(
 
         override fun getHostKey(): Array<HostKey> = getHostKey(null, null)
 
-        override fun getKnownHostsRepositoryID(): String = "DaniVPN"
+        override fun getKnownHostsRepositoryID(): String = "Dan.vpn"
 
         override fun add(hostkey: HostKey?, ui: UserInfo?) = Unit
 

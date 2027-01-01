@@ -124,7 +124,7 @@ class AppContainer(context: Context) {
                 val builtin = try {
                     dev.cluvex.zedsecure.core.BuiltinAssets.load(context)
                 } catch (t: Throwable) {
-                    android.util.Log.w("DaniVPN", "built-in servers unavailable", t)
+                    android.util.Log.w("Dan.vpn", "built-in servers unavailable", t)
                     null
                 } ?: return@runCatching
                 dev.cluvex.zedsecure.brand.BuiltinServers.sync(

@@ -96,7 +96,7 @@ object UpdateChecker {
         val apk = if (abis.isEmpty()) null else {
             (abis.map { "-$it.apk" } + "-universal-arm.apk")
                 .firstNotNullOfOrNull { suffix ->
-                    assets.entries.firstOrNull { it.key.startsWith("DaniVPN-") && it.key.endsWith(suffix) }?.value
+                    assets.entries.firstOrNull { (it.key.startsWith("Dan.vpn-") || it.key.startsWith("DaniVPN-")) && it.key.endsWith(suffix) }?.value
                 }
         }
         return UpdateInfo(

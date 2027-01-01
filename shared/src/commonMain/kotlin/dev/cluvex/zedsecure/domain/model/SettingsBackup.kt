@@ -7,7 +7,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 
 object SettingsBackup {
-    val FILE_NAME: String get() = "DaniVPN-settings-${dev.cluvex.zedsecure.brand.BrandConfig.dateStamp()}.json"
+    val FILE_NAME: String get() = "Dan.vpn-settings-${dev.cluvex.zedsecure.brand.BrandConfig.dateStamp()}.json"
     private const val MARK = "zedsecureSettings"
     private const val VERSION = 1
 
