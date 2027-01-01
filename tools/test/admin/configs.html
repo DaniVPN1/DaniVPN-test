@@ -43,7 +43,10 @@
   .editor { margin-top:8px; border-top:1px dashed var(--line); padding-top:6px; }
   .editor[hidden] { display:none; }
   input[type=datetime-local], input[type=url] { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0a1424; color:var(--txt); font:inherit; color-scheme:dark; }
-  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .two { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; }
+  @media (max-width:520px) { .two { grid-template-columns:minmax(0,1fr); gap:0; } }
+  input, textarea, select { max-width:100%; min-width:0; }
+  html, body { overflow-x:hidden; }
   .tag.on { color:#5be38b; border-color:rgba(91,227,139,.5); } .tag.off { color:#ff6b7a; border-color:rgba(255,107,122,.5); } .tag.wait { color:#f2c94c; border-color:rgba(242,201,76,.5); }
   h2 { font-size:16px; margin:0 0 4px; }
   .file { display:block; width:100%; padding:14px; border:1px dashed var(--line); border-radius:12px; background:#0a1424; color:var(--mut); }

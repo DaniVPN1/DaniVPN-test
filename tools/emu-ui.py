@@ -113,7 +113,10 @@ shot("01-first-screen")
 for _ in range(3):
     if not tap(r"^(Skip|رد شدن|پرش)$", 3):
         break
-for _ in range(4):  # tour / permission / announcement dialogs
+time.sleep(2)
+shot("01b-home-sponsor-banner")
+log("home first texts:", [t or d for t, d, *_ in nodes() if (t or d)][:80])
+for _ in range(4):  # tour / permission / announcement dialogs (also closes sponsor banner items)
     if not tap(r"^(Skip|Skip tour|Not now|Later|Close|OK|Got it|Done|Allow|Don.t allow)$", 2):
         break
 time.sleep(3)
