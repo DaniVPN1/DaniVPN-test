@@ -56,7 +56,7 @@ jobs:
           fi
           find app/src/main/jniLibs -name '*.so' | sort
 
-      - name: No built-in servers in the APK (1.0.5: all servers come from free_configs.enc)
+      - name: "No built-in servers in the APK (1.0.5 - all servers come from free_configs.enc)"
         run: |
           rm -f app/src/main/assets/builtin/servers.bin app/src/main/assets/builtin/*.ovpn
           ls -l app/src/main/assets/builtin
