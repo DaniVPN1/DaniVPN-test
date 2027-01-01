@@ -105,7 +105,7 @@ compose.desktop {
             linux {
                 iconFile.set(project.file("icons/danvpn.png"))
                 packageName = "danvpn"
-                debMaintainer = "Dan.vpn <https://t.me/Dan_VPN2_bot>"
+                debMaintainer = "Danvpn2@users.noreply.github.com"
                 menuGroup = "Network"
                 appCategory = "net"
                 shortcut = true

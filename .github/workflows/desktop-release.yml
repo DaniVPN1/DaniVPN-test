@@ -98,7 +98,7 @@ jobs:
           echo "APP_DIR=$app" >> "$GITHUB_ENV"
           tar -C "$(dirname "$app")" -czf "dist/Dan.vpn-$V-linux-x64.tar.gz" Dan.vpn
           dpkg-deb -I "dist/Dan.vpn-$V-linux-x64.deb"
-          dpkg-deb -c "dist/Dan.vpn-$V-linux-x64.deb" | head -40
+          dpkg-deb -c "dist/Dan.vpn-$V-linux-x64.deb" > /tmp/deb-contents.txt; head -40 /tmp/deb-contents.txt
 
           # AppImage from the same app directory (best effort).
           (
