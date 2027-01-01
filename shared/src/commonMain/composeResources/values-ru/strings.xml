@@ -1433,7 +1433,7 @@
     <string name="tour_subs_title">Подписки</string>
     <string name="tour_subs_body">Ссылку на подписку добавляют здесь. Тут же видно остаток трафика, обновление, переименование, свои группы и удаление.</string>
     <string name="tour_ping_title">Тест серверов</string>
-    <string name="tour_ping_body">TCP — быстрая проверка доступности; реальная задержка измеряет запрос через каждый сервер. Результат появляется на карточках.</string>
+    <string name="tour_ping_body">Реальная задержка измеряет запрос через каждый сервер. Результат появляется на карточках.</string>
     <string name="tour_groups_title">Группы</string>
     <string name="tour_groups_body">По вкладке на каждую подписку плюс ваши собственные группы. Между ними можно перелистывать свайпом.</string>
     <string name="tour_card_title">Сервер</string>
@@ -2175,4 +2175,20 @@
     <string name="tour_set_tunnels_body">Шифр, сжатие и каналы SSH-туннеля.</string>
     <string name="tour_add_body">Добавьте ссылку подписки, вставьте конфиг, отсканируйте QR-код или откройте файл (.ovpn, .json). Здесь же OpenConnect, IKEv2 и SSH.</string>
     <string name="about_community">Связаться с нами</string>
+    <string name="dani_add_dns_link">Ссылка VayDNS / DNSTT / SlipNet (dnst://, slipnet://)</string>
+    <string name="dani_warp_registering">Создаём бесплатный аккаунт Cloudflare WARP…</string>
+    <string name="dani_warp_failed">Не удалось связаться с Cloudflare для создания WARP. Сначала подключитесь к серверу и повторите.</string>
+    <string name="dani_fj_title">Подпишитесь на наш Telegram-канал</string>
+    <string name="dani_fj_default_text">Чтобы пользоваться приложением, подпишитесь на Telegram-канал ниже.</string>
+    <string name="dani_fj_join">Вступить</string>
+    <string name="dani_fj_joined">Открыто ✓</string>
+    <string name="dani_fj_continue">Я подписался · Продолжить</string>
+    <string name="dani_fj_need_all">Сначала нажмите «Вступить» для каждого канала выше.</string>
+    <string name="dani_fj_not_member">Подписка ещё не подтверждена. Вступите в канал и повторите.</string>
+    <string name="dani_fail_title">Не удалось подключиться?</string>
+    <string name="dani_fail_body_mobile">Если не удалось подключиться к серверу, включите и выключите режим полёта или выключите и снова включите Wi‑Fi/мобильные данные, затем попробуйте снова.</string>
+    <string name="dani_fail_body_desktop">Если не удалось подключиться к серверу, отключите и снова подключите Wi‑Fi или сетевой кабель (или перезапустите роутер), затем попробуйте снова.</string>
+    <string name="dani_fail_retry">Повторить</string>
+    <string name="dani_fail_other">Другой сервер</string>
+    <string name="dani_fail_close">Закрыть</string>
 </resources>

@@ -38,19 +38,19 @@ object PingCoordinator {
     ) {
         job?.cancel()
         val mine = ++generation
-        _progress.value = Progress(0, profiles.size, useRealDelay)
+        _progress.value = Progress(0, profiles.size, true)
         job = scope.launch {
             try {
                 clearPings(profiles.map { it.id })
                 PingService.measureAll(
                     profiles = profiles,
-                    useRealDelay = useRealDelay,
+                    useRealDelay = true, // Dan.vpn 1.0.5: TCP ping removed
                     concurrency = concurrency,
                     delayUrl = delayUrl,
                     chainConfig = chainConfig,
                     detectCountry = detectCountry,
                     onProgress = { done, total ->
-                        if (mine == generation) _progress.value = Progress(done, total, useRealDelay)
+                        if (mine == generation) _progress.value = Progress(done, total, true)
                     },
                     onResult = onResult,
                 )

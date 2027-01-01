@@ -151,7 +151,7 @@ object PingService {
         onProgress(0, total)
         targets.map { profile ->
             launch(Dispatchers.IO) {
-                val heavy = useRealDelay || profile.isProxyChain
+                val heavy = true // Dan.vpn 1.0.5: always real delay (TCP ping removed)
                 val pool = if (heavy && profile.isCustom) customPermits else permits
                 val ms = pool.withPermit {
                     if (heavy) measureProfile(profile, url, chainConfig)

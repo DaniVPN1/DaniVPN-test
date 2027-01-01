@@ -1442,7 +1442,7 @@
     <string name="tour_subs_title">اشتراک‌ها</string>
     <string name="tour_subs_body">لینک اشتراک را اینجا اضافه کن. همین صفحه حجم باقی‌مانده را نشان می‌دهد، به‌روزرسانی و تغییر نام می‌کند، گروه می‌سازد، و حذف هم همین‌جاست.</string>
     <string name="tour_ping_title">تست سرورها</string>
-    <string name="tour_ping_body">TCP یک بررسی سریع دسترسی است؛ real delay یک درخواست واقعی از داخل هر سرور را اندازه می‌گیرد. نتیجه روی هر کارت می‌نشیند.</string>
+    <string name="tour_ping_body">تاخیر واقعی یک درخواست واقعی از داخل هر سرور را اندازه می‌گیرد. نتیجه روی هر کارت می‌نشیند.</string>
     <string name="tour_groups_title">گروه‌ها</string>
     <string name="tour_groups_body">برای هر اشتراک یک تب، به‌علاوهٔ گروه‌هایی که خودت می‌سازی. با کشیدن انگشت چپ و راست بینشان جابه‌جا شو.</string>
     <string name="tour_card_title">یک سرور</string>
@@ -2171,4 +2171,20 @@
     <string name="aether_keys_api_hint">درخواست کلید جدید به کجا برود. خالی بگذارید تا آدرس خود کلودفلر استفاده شود.</string>
     <string name="aether_api_address_hint">یک IP یا نام دامنه، با پورت یا بدون آن</string>
     <string name="aether_tools_on_connect">روی این دستگاه اسکن اندپوینت و گرفتن کلید هنگام اتصال انجام می‌شود</string>
+    <string name="dani_add_dns_link">لینک وای‌دی‌ان‌اس / DNSTT / SlipNet (dnst://، slipnet://)</string>
+    <string name="dani_warp_registering">در حال ساخت حساب رایگان Cloudflare WARP…</string>
+    <string name="dani_warp_failed">اتصال به Cloudflare برای ساخت WARP ممکن نشد. اول به یک سرور وصل شو و دوباره امتحان کن.</string>
+    <string name="dani_fj_title">عضویت در کانال تلگرام</string>
+    <string name="dani_fj_default_text">برای استفاده از برنامه باید عضو کانال تلگرام زیر شوید.</string>
+    <string name="dani_fj_join">عضویت</string>
+    <string name="dani_fj_joined">باز شد ✓</string>
+    <string name="dani_fj_continue">عضو شدم · ادامه</string>
+    <string name="dani_fj_need_all">اول برای همه‌ی کانال‌های بالا روی «عضویت» بزن.</string>
+    <string name="dani_fj_not_member">عضویت هنوز تأیید نشد. عضو کانال شو و دوباره امتحان کن.</string>
+    <string name="dani_fail_title">به سرور متصل نشدی؟</string>
+    <string name="dani_fail_body_mobile">اگر به سرور متصل نشدی، یک بار گوشی‌ات را روی حالت هواپیما بگذار و برگردان، یا وای‌فای/دیتا را قطع و دوباره وصل کن، بعد دوباره امتحان کن.</string>
+    <string name="dani_fail_body_desktop">اگر به سرور متصل نشدی، وای‌فای یا کابل شبکه را یک بار قطع و دوباره وصل کن (یا مودم را ری‌استارت کن)، بعد دوباره امتحان کن.</string>
+    <string name="dani_fail_retry">تلاش دوباره</string>
+    <string name="dani_fail_other">امتحان سرور دیگر</string>
+    <string name="dani_fail_close">بستن</string>
 </resources>

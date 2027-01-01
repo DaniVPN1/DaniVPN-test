@@ -220,6 +220,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         val current = _profiles.value
         val fresh = mutableListOf<VpnProfile>()
         var duplicates = 0
+        var lastLinkError: Throwable? = null
         val preset = presetFor(subscriptionId)
         links.map { preset?.apply(it) ?: it }.forEach { link ->
             runCatching {
@@ -234,10 +235,12 @@ class ConfigRepository(private val store: KeyValueStore) {
                     it.rawPayload() == link && it.subscriptionId == subscriptionId
                 }
                 if (duplicate) duplicates++ else fresh += profile
-            }
+            }.onFailure { lastLinkError = it }
         }
 
         lastImportDuplicates = duplicates
+        // Dan.vpn: a single unsupported link (e.g. a Slipstream dnst:// link) says why.
+        if (fresh.isEmpty() && duplicates == 0 && links.size == 1) lastLinkError?.let { throw it }
 
         _profiles.value =
             if (subscriptionId.isBlank()) fresh + current else current + fresh
@@ -2041,6 +2044,14 @@ class ConfigRepository(private val store: KeyValueStore) {
     /** One entry of free_configs.enc: a share/subscription link, or the text of an .ovpn file. */
     private data class FreeItem(val name: String, val text: String, val ovpn: Boolean)
 
+    /** The device's own WARP WireGuard link for the free group (registered once, then reused). */
+    private suspend fun freeWarpLink(name: String): String? {
+        store.getString(KEY_FREE_WARP)?.takeIf { it.startsWith("wireguard://") }?.let { return it }
+        val link = dev.cluvex.zedsecure.data.net.WarpRegistration.register(name)
+        store.putString(KEY_FREE_WARP, link)
+        return link
+    }
+
     private val freeLock = kotlinx.coroutines.sync.Mutex()
     private var freeLastSync = 0L
 
@@ -2075,6 +2086,12 @@ class ConfigRepository(private val store: KeyValueStore) {
                     dev.cluvex.zedsecure.brand.DaniSponsors.parse(root["sponsors"]),
                 )
             }
+            // Forced join switch + text (absent = off, so the gate goes away at the next sync).
+            runCatching {
+                dev.cluvex.zedsecure.brand.DaniForcedJoin.update(
+                    dev.cluvex.zedsecure.brand.DaniForcedJoin.parse(root["forced_join"]),
+                )
+            }
             val items = (root["items"] as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
                 val o = el as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
                 val type = (o["type"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim()?.lowercase().orEmpty()
@@ -2082,6 +2099,10 @@ class ConfigRepository(private val store: KeyValueStore) {
                 if (type == "ovpn") {
                     val content = (o["content"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
                     if (content.isBlank()) null else FreeItem(name, content, ovpn = true)
+                } else if (type == "warp") {
+                    // Dan.vpn 1.0.5: "Cloudflare WARP" item: each device registers its own free WARP account once.
+                    val link = runCatching { freeWarpLink(name.ifBlank { "Cloudflare WARP" }) }.getOrNull()
+                    if (link == null) null else FreeItem(name, link, ovpn = false)
                 } else {
                     val uri = (o["uri"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.trim().orEmpty()
                     if (uri.isEmpty()) null else FreeItem(name, uri, ovpn = false)
@@ -2162,6 +2183,7 @@ class ConfigRepository(private val store: KeyValueStore) {
         private const val KEY_ACTIVE = "active_id"
         private const val KEY_AUTO_PICK = "auto_pick:"
         private const val STAGING = "staging:"
+        private const val KEY_FREE_WARP = "dani_free_warp_link"
 
         private const val EXTRA = "extra:"
 

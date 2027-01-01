@@ -199,6 +199,15 @@ fun MainScaffold(
 
     NudgeHost(settings = settings, onUpdateSettings = onUpdateSettings)
 
+    // Dan.vpn 1.0.5: forced join gate (blocks the app, so also connecting) and connection help.
+    if (setupDone) {
+        dev.cluvex.zedsecure.brand.DaniForcedJoinGate()
+        dev.cluvex.zedsecure.brand.DaniConnectHelpHost(
+            onToggleConnection = onToggleConnection,
+            onOtherServer = { current = TopDestination.Servers },
+        )
+    }
+
     BackHandler(enabled = current != TopDestination.Home) { current = TopDestination.Home }
 
     BackHandler(enabled = glass && glassSearch.active) { glassSearch.close() }
@@ -373,7 +382,12 @@ fun MainScaffold(
                     originCode = settings.verifiedOriginCode,
                     showLocation = settings.detectServerLocation,
                     contentPadding = innerPadding,
-                    onToggleConnection = onToggleConnection,
+                    onToggleConnection = {
+                        // Forced join: connecting waits until the required channels are joined.
+                        if (dev.cluvex.zedsecure.brand.DaniForcedJoin.blocking() &&
+                            !dev.cluvex.zedsecure.core.VpnManager.status.value.state.isActive
+                        ) Unit else onToggleConnection()
+                    },
 
                     onBrowseConfigs = {
                         current = if (activeProfile?.isLocked == true) TopDestination.Vault

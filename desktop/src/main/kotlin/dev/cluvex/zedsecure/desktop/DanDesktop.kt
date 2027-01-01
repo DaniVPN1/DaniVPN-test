@@ -23,6 +23,7 @@ internal object DanDesktop {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
         runCatching { dev.cluvex.zedsecure.brand.DaniAnnouncements.store = DesktopKeyValueStore("dani_brand") }
         runCatching { dev.cluvex.zedsecure.brand.DaniSponsors.store = DesktopKeyValueStore("dani_sponsors") }
+        runCatching { dev.cluvex.zedsecure.brand.DaniForcedJoin.store = DesktopKeyValueStore("dani_forced_join") }
         runCatching { dev.cluvex.zedsecure.brand.DaniUpdateNotices.store = DesktopKeyValueStore("dani_updates") }
         System.getenv("DANI_ANNOUNCE_URL")?.takeIf { it.startsWith("https://") }?.let { dev.cluvex.zedsecure.brand.DaniAnnouncements.url = it }
 
@@ -48,7 +49,9 @@ internal object DanDesktop {
             val free = configRepository.profiles.value.count { it.subscriptionId == BrandConfig.FREE_GROUP_ID }
             val line = "I/Dan.vpn free configs sync: added=$added group=$free " +
                 "sponsors=${dev.cluvex.zedsecure.brand.DaniSponsors.all.value.size} " +
-                "active=${dev.cluvex.zedsecure.brand.DaniSponsors.active().size}"
+                "active=${dev.cluvex.zedsecure.brand.DaniSponsors.active().size} " +
+                "forcedJoin=${dev.cluvex.zedsecure.brand.DaniForcedJoin.config.value.enabled} " +
+                "pending=${dev.cluvex.zedsecure.brand.DaniForcedJoin.pending().size}"
             LogBus.append(line)
             println(line)
         }

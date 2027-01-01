@@ -66,6 +66,8 @@ data class DaniSponsor(
     @SerialName("button_url") val buttonUrl: String = "",
     @SerialName("start_ms") val startMs: Long = 0L,
     @SerialName("end_ms") val endMs: Long = 0L,
+    /** Dan.vpn 1.0.5: channel the user must join while forced join is on (see DaniForcedJoin). */
+    val required: Boolean = false,
 ) {
     /** Changes whenever the operator edits the item, so a dismissed item comes back after an edit. */
     val fingerprint: String

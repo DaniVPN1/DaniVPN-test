@@ -539,29 +539,7 @@ fun ServersScreen(
     }
 
     val pingMenuItems: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
-        dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-            text = stringResource(Res.string.ping_tcp_all),
-            icon = null,
-            glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Speed,
-            onClick = {
-                pingMenu = false
-
-                PingCoordinator.start(
-                    profiles = shown,
-                    useRealDelay = false,
-                    concurrency = realPingConcurrency,
-                    delayUrl = delayTestUrl,
-                    chainConfig = repository::chainProbeConfig,
-
-                    clearPings = { repository.clearPings(it, persist = false) },
-                    detectCountry = detectServerLocation,
-                    onResult = { id, ms, cc -> repository.setPing(id, ms, cc, persist = false) },
-                    flush = { repository.flushProfiles() },
-
-                    onFinished = { if (autoSortAfterTest) repository.sortByTestResults() },
-                )
-            },
-        )
+        // Dan.vpn 1.0.5: TCP ping removed; real delay is the only test.
         dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
             text = stringResource(Res.string.ping_real_all),
             icon = null,
@@ -972,7 +950,7 @@ fun ServersScreen(
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
                     Text(
                         stringResource(
-                            if (p.real) Res.string.ping_progress_real else Res.string.ping_progress_tcp,
+                            Res.string.ping_progress_real,
                             p.done,
                             p.total,
                         ),
@@ -1258,14 +1236,6 @@ fun ServersScreen(
                     val onRename = { if (!profile.isBuiltin) renameTarget = profile }
                     val onEdit = { if (!profile.isBuiltin) editTarget = profile }
                     val onMoveGroup = { if (!profile.isBuiltin) moveTarget = profile }
-                    val onPingTcp: () -> Unit = {
-                        scope.launch(kotlinx.coroutines.Dispatchers.Default) {
-                            repository.clearPings(listOf(profile.id), persist = false)
-                            val ms = PingService.tcpPing(profile.address, profile.port)
-                            val cc = if (ms > 0 && detectServerLocation) GeoLookup.countryOf(profile.address) else null
-                            repository.setPing(profile.id, if (ms > 0) ms.toInt() else PingService.FAILED_PING, cc)
-                        }
-                    }
                     val onPingReal: () -> Unit = {
                         scope.launch(kotlinx.coroutines.Dispatchers.Default) {
                             repository.clearPings(listOf(profile.id), persist = false)
@@ -1277,6 +1247,7 @@ fun ServersScreen(
                             repository.setPing(profile.id, if (ms > 0) ms.toInt() else PingService.FAILED_PING, cc)
                         }
                     }
+                    val onPingTcp: () -> Unit = onPingReal
                     val onDelete = {
                         if (profile.isBuiltin) Unit
                         else if (confirmRemove) deleteTarget = profile else repository.remove(profile.id)
@@ -1783,16 +1754,22 @@ fun ServersScreen(
     }
 
     if (showWarp) {
-        AetherSheet(
-            profiles = profiles,
-            sessionUsesAether = aetherSessionActive(profiles, activeId),
-            onDismiss = { showWarp = false },
-            onSave = { name, settings ->
-                showWarp = false
-                repository.addAether(settings, name)
-                toastRes(Res.string.warp_added)
-            },
-        )
+        // Dan.vpn 1.0.5: WARP = free Cloudflare WireGuard account registered on the device
+        // (the upstream Aether engine is not bundled).
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            toastRes(Res.string.dani_warp_registering)
+            val link = runCatching {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    dev.cluvex.zedsecure.data.net.WarpRegistration.register()
+                }
+            }
+            showWarp = false
+            link.onSuccess { l ->
+                repository.importText(l)
+                    .onSuccess { toastRes(Res.string.warp_added) }
+                    .onFailure { toastImportFailure(it) }
+            }.onFailure { toastRes(Res.string.dani_warp_failed) }
+        }
     }
 
     if (showManual) {
@@ -2750,6 +2727,13 @@ private fun AddServerSheet(
             Option(Res.drawable.ic_speed, Res.string.ssh_add_title, onSsh)
             if (LocalPlatform.current.supportsSniSpoof) Option(Res.drawable.ic_bolt, Res.string.snispoof_add_title, onSniSpoof)
 
+            OptionGroup(Res.string.add_group_tunnels)
+            Option(Res.drawable.ic_public, Res.string.warp_add_title, onWarp)
+
+            OptionGroup(Res.string.add_group_dns)
+            Option(Res.drawable.ic_public, Res.string.dns_tunnel_add_title, onDnsTunnel)
+            Option(Res.drawable.ic_content_paste, Res.string.dani_add_dns_link, onPasteLink)
+
             OptionGroup(Res.string.add_group_chains)
             Option(Res.drawable.ic_add_link, Res.string.proxychain_add_title, onProxyChain)
             Option(Res.drawable.ic_add_link, Res.string.crosschain_add_title, onCrossChain)
@@ -2808,6 +2792,13 @@ private fun GlassAddServerSheet(
             if (platform.supportsSniSpoof) {
                 dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.snispoof_add_title), ios.pink(false), icons.Wand, onSniSpoof)
             }
+        }
+        dev.cluvex.zedsecure.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_tunnels)) {
+            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.warp_add_title), ios.orange(false), icons.Cloud, onWarp)
+        }
+        dev.cluvex.zedsecure.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_dns)) {
+            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.dns_tunnel_add_title), ios.blue(false), icons.Globe, onDnsTunnel)
+            dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.dani_add_dns_link), ios.teal(false), icons.Clipboard, onPasteLink)
         }
         dev.cluvex.zedsecure.ui.glass.GlassSheetGroup(stringResource(Res.string.add_group_chains)) {
             dev.cluvex.zedsecure.ui.glass.GlassSheetRow(stringResource(Res.string.proxychain_add_title), ios.mint(false), icons.Link, onProxyChain)
@@ -3105,12 +3096,6 @@ private fun androidx.compose.foundation.layout.ColumnScope.ServerMenuItems(
     }
 
     if ((!profile.isManagedTunnel || profile.isSingBoxConfig) && !profile.isDnsBasedTunnel) {
-        dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
-            text = stringResource(Res.string.ping_tcp),
-            icon = Res.drawable.ic_speed,
-            glassIcon = dev.cluvex.zedsecure.ui.glass.GlassIcons.Speed,
-            onClick = { close(); onPingTcp() },
-        )
         dev.cluvex.zedsecure.ui.glass.ZedMenuItem(
             text = stringResource(Res.string.ping_real),
             icon = Res.drawable.ic_bolt,

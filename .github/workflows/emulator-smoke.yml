@@ -44,19 +44,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - run: ./tools/get-cores.sh android
         env: { DANI_EMU_X86: "1" }
-      - name: Seal built-in servers (as in android-release)
-        env:
-          BUILTIN_OVPN_ZIP_B64: ${{ secrets.BUILTIN_OVPN_ZIP_B64 }}
-        run: |
-          set -e
-          dest=app/src/main/assets/builtin; mkdir -p "$dest"; rm -f "$dest/servers.bin"
-          [ -n "$BUILTIN_OVPN_ZIP_B64" ] || exit 0
-          pip install --quiet cryptography
-          tmp=$(mktemp -d); printf '%s' "$BUILTIN_OVPN_ZIP_B64" | base64 -d > "$tmp/pack"; mkdir "$tmp/x"
-          if unzip -tq "$tmp/pack" >/dev/null 2>&1; then unzip -q "$tmp/pack" -d "$tmp/x"; else tar -xf "$tmp/pack" -C "$tmp/x"; fi
-          python3 tools/seal-builtin.py "$tmp/x" "$dest/servers.bin" > "$tmp/keys.env"
-          while IFS='=' read -r k v; do echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done < "$tmp/keys.env"
-          rm -rf "$tmp"
+      - name: No built-in servers (as in android-release 1.0.5)
+        run: rm -f app/src/main/assets/builtin/servers.bin app/src/main/assets/builtin/*.ovpn
       - name: Build release (x86_64 split, debug-signed)
         env: { DANI_EMU_X86: "1", DANI_FK1: "${{ secrets.DANI_FK1 }}", DANI_FK2: "${{ secrets.DANI_FK2 }}", DANI_FREE_URL: "${{ inputs.free_url }}", DANI_ANNOUNCE_URL: "${{ inputs.announce_url }}" }
         run: ./gradlew --no-configuration-cache :app:assembleRelease

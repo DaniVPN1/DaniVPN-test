@@ -35,6 +35,12 @@ interface Platform {
     fun shareText(text: String)
     fun openUri(url: String)
 
+    /** Dan.vpn: opens [url] and says whether an app took it (Android: false when nothing handles tg://). */
+    fun tryOpenUri(url: String): Boolean {
+        openUri(url)
+        return true
+    }
+
     fun toast(message: String)
 
     fun shareFiles(files: List<Pair<String, ByteArray>>) {}

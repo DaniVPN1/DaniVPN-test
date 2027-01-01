@@ -1433,7 +1433,7 @@
     <string name="tour_subs_title">订阅</string>
     <string name="tour_subs_body">在这里添加订阅链接。同一页面还会显示剩余流量，可刷新、重命名、新建分组或删除。</string>
     <string name="tour_ping_title">测试服务器</string>
-    <string name="tour_ping_body">TCP 是快速连通性检查；真实延迟会测量通过每台服务器的请求。结果显示在每张卡片上。</string>
+    <string name="tour_ping_body">真实延迟会测量通过每台服务器的请求。结果显示在每张卡片上。</string>
     <string name="tour_groups_title">分组</string>
     <string name="tour_groups_body">每个订阅一个标签，外加你自己的分组。左右滑动即可切换。</string>
     <string name="tour_card_title">一台服务器</string>
@@ -2160,4 +2160,20 @@
     <string name="aether_keys_api_hint">新密钥请求发送到哪里。留空则使用 Cloudflare 自己的地址。</string>
     <string name="aether_api_address_hint">IP 地址或域名，可带端口</string>
     <string name="aether_tools_on_connect">在此设备上，端点扫描和新密钥会在连接时进行</string>
+    <string name="dani_add_dns_link">VayDNS / DNSTT / SlipNet 链接 (dnst://, slipnet://)</string>
+    <string name="dani_warp_registering">正在创建免费的 Cloudflare WARP 账户…</string>
+    <string name="dani_warp_failed">无法连接 Cloudflare 创建 WARP。请先连接一个服务器后重试。</string>
+    <string name="dani_fj_title">加入我们的 Telegram 频道</string>
+    <string name="dani_fj_default_text">要使用本应用，请先加入下面的 Telegram 频道。</string>
+    <string name="dani_fj_join">加入</string>
+    <string name="dani_fj_joined">已打开 ✓</string>
+    <string name="dani_fj_continue">我已加入 · 继续</string>
+    <string name="dani_fj_need_all">请先点击上面每个频道的“加入”。</string>
+    <string name="dani_fj_not_member">尚未确认加入。请加入频道后重试。</string>
+    <string name="dani_fail_title">无法连接？</string>
+    <string name="dani_fail_body_mobile">如果无法连接服务器，请开关一次飞行模式，或关闭再打开 Wi‑Fi/移动数据，然后重试。</string>
+    <string name="dani_fail_body_desktop">如果无法连接服务器，请断开并重新连接 Wi‑Fi 或网线（或重启路由器），然后重试。</string>
+    <string name="dani_fail_retry">重试</string>
+    <string name="dani_fail_other">换一个服务器</string>
+    <string name="dani_fail_close">关闭</string>
 </resources>

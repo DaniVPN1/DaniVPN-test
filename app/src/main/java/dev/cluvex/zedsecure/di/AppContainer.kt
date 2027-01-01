@@ -33,6 +33,7 @@ class AppContainer(context: Context) {
         dev.cluvex.zedsecure.brand.DaniHub.repository = configRepository
         runCatching { dev.cluvex.zedsecure.brand.DaniAnnouncements.store = AndroidKeyValueStore(context, "dani_brand") }
         runCatching { dev.cluvex.zedsecure.brand.DaniSponsors.store = AndroidKeyValueStore(context, "dani_brand") }
+        runCatching { dev.cluvex.zedsecure.brand.DaniForcedJoin.store = AndroidKeyValueStore(context, "dani_brand") }
         runCatching { dev.cluvex.zedsecure.brand.DaniUpdateNotices.store = AndroidKeyValueStore(context, "dani_brand") }
         BuildConfig.DANI_ANNOUNCE_URL.takeIf { it.startsWith("https://") }?.let { dev.cluvex.zedsecure.brand.DaniAnnouncements.url = it }
         dev.cluvex.zedsecure.core.SshHostKeys.attach(AndroidKeyValueStore(context, "zed_ssh_keys"))
@@ -162,7 +163,7 @@ class AppContainer(context: Context) {
             val free = configRepository.profiles.value.filter { it.subscriptionId == dev.cluvex.zedsecure.brand.BrandConfig.FREE_GROUP_ID }
             android.util.Log.i(
                 "Dan.vpn",
-                "free configs sync: added=$added group=${free.size} sponsors=${dev.cluvex.zedsecure.brand.DaniSponsors.all.value.size} active=${dev.cluvex.zedsecure.brand.DaniSponsors.active().size}",
+                "free configs sync: added=$added group=${free.size} sponsors=${dev.cluvex.zedsecure.brand.DaniSponsors.all.value.size} active=${dev.cluvex.zedsecure.brand.DaniSponsors.active().size} forcedJoin=${dev.cluvex.zedsecure.brand.DaniForcedJoin.config.value.enabled} required=${dev.cluvex.zedsecure.brand.DaniForcedJoin.required().size} pending=${dev.cluvex.zedsecure.brand.DaniForcedJoin.pending().size}",
             )
         }
 

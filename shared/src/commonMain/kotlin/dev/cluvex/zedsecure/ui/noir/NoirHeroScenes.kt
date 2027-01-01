@@ -135,6 +135,15 @@ internal object NoirGlobeData {
         return hit
     }
 
+    /** Dan.vpn: anchor of [code] on the globe, also for small countries without an outline. */
+    fun anchor(dots: NoirGlobeDots?, code: String?): FloatArray? {
+        val c = code?.trim()?.uppercase()?.takeIf { it.length == 2 } ?: return null
+        dots?.anchors?.get(c)?.let { return it }
+        if (dots == null) return null
+        val (lat, lon) = WorldMap.extraLatLon(c) ?: return null
+        return unitOf(lat, lon)
+    }
+
     private fun unitOf(latDeg: Float, lonDeg: Float): FloatArray {
         val la = latDeg * PI.toFloat() / 180f
         val lo = lonDeg * PI.toFloat() / 180f
@@ -255,10 +264,10 @@ internal fun DrawScope.drawNoirGlobe(
             drawRect(ink.copy(alpha = a.coerceIn(0f, 1f)), Offset(GlobeStars[i * 3] * w, GlobeStars[i * 3 + 1] * h), Size(1.2f * density, 1.2f * density))
         }
     }
-    val exit = exitCode?.uppercase()?.let { dots?.anchors?.get(it) }
+    val exit = NoirGlobeData.anchor(dots, exitCode)
     // Dan.vpn: idle (disconnected) shows the plain globe: no home marker, no arc, no pin.
     val busy = on || connecting
-    val origin = if (busy) originCode?.uppercase()?.let { dots?.anchors?.get(it) } else null
+    val origin = if (busy) NoirGlobeData.anchor(dots, originCode) else null
     val ease = if (live) 1f - exp(-dt * 2.4f) else 1f
     if ((on || connecting) && exit != null) {
         // Connected: center on the server's country (a little toward home so the arc shows).

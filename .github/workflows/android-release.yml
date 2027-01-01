@@ -56,24 +56,10 @@ jobs:
           fi
           find app/src/main/jniLibs -name '*.so' | sort
 
-      - name: Encrypt built-in Dan.vpn servers into the APK assets (secret, never committed)
-        env:
-          BUILTIN_OVPN_ZIP_B64: ${{ secrets.BUILTIN_OVPN_ZIP_B64 }}
+      - name: No built-in servers in the APK (1.0.5: all servers come from free_configs.enc)
         run: |
-          set -e
-          dest=app/src/main/assets/builtin
-          mkdir -p "$dest"
-          rm -f "$dest/servers.bin"
-          if [ -z "$BUILTIN_OVPN_ZIP_B64" ]; then echo "no built-in servers secret; shipping an empty group"; exit 0; fi
-          pip install --quiet cryptography
-          tmp=$(mktemp -d)
-          printf '%s' "$BUILTIN_OVPN_ZIP_B64" | base64 -d > "$tmp/pack"
-          mkdir "$tmp/x"
-          if unzip -tq "$tmp/pack" >/dev/null 2>&1; then unzip -q "$tmp/pack" -d "$tmp/x"; else tar -xf "$tmp/pack" -C "$tmp/x"; fi
-          python3 tools/seal-builtin.py "$tmp/x" "$dest/servers.bin" > "$tmp/keys.env"
-          while IFS='=' read -r k v; do echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done < "$tmp/keys.env"
-          rm -rf "$tmp"
-          ls -l "$dest"
+          rm -f app/src/main/assets/builtin/servers.bin app/src/main/assets/builtin/*.ovpn
+          ls -l app/src/main/assets/builtin
 
       - name: Unlock signing
         env:

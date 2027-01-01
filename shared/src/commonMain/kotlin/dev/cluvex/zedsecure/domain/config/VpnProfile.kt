@@ -673,6 +673,12 @@ data class VpnProfile(
             subscriptionId: String = "",
             name: String? = null,
         ): VpnProfile {
+            if (DnsTunnelLinks.handles(link)) {
+                // Dan.vpn: dnst:// (DNSTT / VayDNS) and slipnet:// links, also inside subscriptions.
+                val (linkName, settings) = DnsTunnelLinks.parse(link)
+                return fromDnsTunnel(settings, id, addedAt, name?.takeIf { it.isNotBlank() } ?: linkName)
+                    .copy(subscriptionId = subscriptionId, isLocked = locked)
+            }
             if (AetherLink.handles(link)) {
                 val (linkName, settings) = AetherLink.parse(link) ?: throw ConfigParseException("Invalid Aether link")
                 return fromAether(settings, id, addedAt, name?.takeIf { it.isNotBlank() } ?: linkName, subscriptionId)

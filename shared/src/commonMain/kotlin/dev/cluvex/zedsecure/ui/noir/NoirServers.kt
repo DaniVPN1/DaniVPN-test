@@ -305,7 +305,7 @@ fun NoirServersPingProgress(real: Boolean, done: Int, total: Int, modifier: Modi
         ) {
             NoirDot(color = c.accent, pulsing = true, size = 6.dp)
             Text(
-                NoirType.caps(stringResource(if (real) Res.string.ping_real else Res.string.ping_tcp)),
+                NoirType.caps(stringResource(Res.string.ping_real)),
                 style = NoirType.eyebrow(),
                 color = c.text2,
                 maxLines = 1,
@@ -921,6 +921,20 @@ fun NoirServersAddSheet(
                 if (platform.supportsSniSpoof) add(NoirServersAddEntry(GlassIcons.Wand, Res.string.snispoof_add_title, onSniSpoof))
             },
         )
+        // Dan.vpn 1.0.5: WARP and DNS tunnels (DNSTT / VayDNS, dnst:// and slipnet:// links).
+        ServersAddGroup(
+            Res.string.add_group_tunnels,
+            free,
+            listOf(NoirServersAddEntry(GlassIcons.Cloud, Res.string.warp_add_title, onWarp)),
+        )
+        ServersAddGroup(
+            Res.string.add_group_dns,
+            free,
+            listOf(
+                NoirServersAddEntry(GlassIcons.Globe, Res.string.dns_tunnel_add_title, onDnsTunnel),
+                NoirServersAddEntry(GlassIcons.Clipboard, Res.string.dani_add_dns_link, onPasteLink),
+            ),
+        )
         ServersAddGroup(
             Res.string.add_group_chains,
             free,
@@ -1170,7 +1184,6 @@ private fun ServersDetails(
     val tools = buildList {
         if (canPing) {
             add(NoirServersTool(GlassIcons.Bolt, Res.string.ping_real, onPingReal))
-            add(NoirServersTool(GlassIcons.Speed, Res.string.ping_tcp, onPingTcp))
         }
         if (canShare) {
             add(NoirServersTool(GlassIcons.Share, Res.string.action_share, onShare))

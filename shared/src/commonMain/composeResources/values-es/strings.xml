@@ -1387,7 +1387,7 @@
     <string name="tour_subs_title">Suscripciones</string>
     <string name="tour_subs_body">Añade aquí un enlace de suscripción; el mismo panel muestra cuántos datos le quedan, la actualiza, le cambia el nombre, crea tus propios grupos o la elimina.</string>
     <string name="tour_ping_title">Probar los servidores</string>
-    <string name="tour_ping_body">TCP es una comprobación rápida de accesibilidad; la latencia real mide una petición a través de cada servidor. Los resultados aparecen en cada tarjeta.</string>
+    <string name="tour_ping_body">Real delay measures a request through each server. Results show on every card.</string>
     <string name="tour_groups_title">Grupos</string>
     <string name="tour_groups_body">Una pestaña por suscripción, más tus propios grupos. Desliza a la izquierda o a la derecha para moverte entre ellas.</string>
     <string name="tour_card_title">Un servidor</string>
@@ -2114,4 +2114,20 @@
     <string name="aether_keys_api_hint">A dónde van las solicitudes de claves nuevas. Déjalo vacío para usar la dirección de Cloudflare.</string>
     <string name="aether_api_address_hint">Una dirección IP o un nombre de dominio, con o sin puerto</string>
     <string name="aether_tools_on_connect">En este dispositivo, el escaneo y las claves nuevas se hacen al conectar</string>
+    <string name="dani_add_dns_link">VayDNS / DNSTT / SlipNet link (dnst://, slipnet://)</string>
+    <string name="dani_warp_registering">Creating a free Cloudflare WARP account…</string>
+    <string name="dani_warp_failed">Could not reach Cloudflare to create WARP. Connect to a server first and try again.</string>
+    <string name="dani_fj_title">Join our Telegram channel</string>
+    <string name="dani_fj_default_text">To use the app, please join the Telegram channel below.</string>
+    <string name="dani_fj_join">Join</string>
+    <string name="dani_fj_joined">Opened ✓</string>
+    <string name="dani_fj_continue">I\'ve joined · Continue</string>
+    <string name="dani_fj_need_all">Tap Join for every channel above first.</string>
+    <string name="dani_fj_not_member">Membership could not be confirmed yet. Join the channel and try again.</string>
+    <string name="dani_fail_title">Couldn\'t connect?</string>
+    <string name="dani_fail_body_mobile">If you couldn\'t connect to the server, turn Airplane mode on and off once, or turn Wi‑Fi/mobile data off and on again, then try again.</string>
+    <string name="dani_fail_body_desktop">If you couldn\'t connect to the server, disconnect and reconnect your Wi‑Fi or network cable (or restart your router), then try again.</string>
+    <string name="dani_fail_retry">Retry</string>
+    <string name="dani_fail_other">Try another server</string>
+    <string name="dani_fail_close">Close</string>
 </resources>
