@@ -63,7 +63,7 @@ jobs:
           DANI_FK2: ${{ secrets.DANI_FK2 }}
         run: |
           [ -n "$DANI_FK1" ] && [ -n "$DANI_FK2" ] || { echo "::error::DANI_FK1/DANI_FK2 secrets (free configs key) are missing"; exit 1; }
-          ./gradlew --no-configuration-cache --stacktrace :desktop:packageMsi :desktop:packageExe
+          ./gradlew --no-configuration-cache --stacktrace :desktop:packageMsi :desktop:packageExe :desktop:createDistributable
 
       - name: Build (Linux)
         if: matrix.target == 'linux'
@@ -122,10 +122,11 @@ jobs:
         if: matrix.target == 'linux' && (github.event_name == 'push' || inputs.smoke)
         run: |
           set +e
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick x11-utils >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick x11-utils xdotool fonts-noto-cjk >/dev/null
           mkdir -p smoke
           V='${{ steps.v.outputs.name }}'
-          sudo apt-get install -y -qq "./dist/Dan.vpn-$V-linux-x64.deb" > smoke/deb-install.txt 2>&1
+          sudo mkdir -p /usr/share/applications /usr/share/desktop-directories /usr/share/icons/hicolor
+          sudo env XDG_DATA_DIRS=/usr/share apt-get install -y -qq "./dist/Dan.vpn-$V-linux-x64.deb" > smoke/deb-install.txt 2>&1
           echo "deb install exit: $?" | tee -a smoke/deb-install.txt
           ls -l /opt/danvpn/bin 2>&1 | tee -a smoke/deb-install.txt
           BIN=/opt/danvpn/bin/Dan.vpn
@@ -138,6 +139,9 @@ jobs:
           sleep 40
           DISPLAY=:99 import -window root smoke/screen-40s.png
           DISPLAY=:99 xwininfo -root -tree | grep -i "dan" | tee smoke/windows.txt
+          # Skip onboarding and look at Home (window sits at +430+70, "Skip" top right).
+          DISPLAY=:99 xdotool mousemove 802 100 click 1; sleep 6
+          DISPLAY=:99 import -window root smoke/screen-home.png
           alive=no; kill -0 $APID 2>/dev/null && alive=yes
           echo "alive after 40s: $alive" | tee smoke/result.txt
           kill $APID 2>/dev/null; sleep 3; kill -9 $APID 2>/dev/null
@@ -148,6 +152,27 @@ jobs:
           [ "$alive" = yes ] || { echo "::error::the app did not stay up under Xvfb"; tail -80 smoke/app.log; exit 1; }
           grep -q "Dan.vpn" smoke/windows.txt || echo "::warning::no Dan.vpn window found"
 
+      - name: Smoke test (Windows, start the app for 40 s)
+        if: matrix.target == 'windows' && (github.event_name == 'push' || inputs.smoke)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force smoke | Out-Null
+          $exe = Get-ChildItem -Recurse desktop/build/compose/binaries/main/app -Filter 'Dan.vpn.exe' | Select-Object -First 1
+          if (-not $exe) { Write-Host "::error::Dan.vpn.exe not found"; exit 1 }
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 40
+          $p.Refresh()
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("smoke/windows-40s.png")
+          $alive = -not $p.HasExited
+          $title = (Get-Process -Id $p.Id -ErrorAction SilentlyContinue).MainWindowTitle
+          "alive after 40s: $alive; window title: '$title'" | Tee-Object smoke/windows-result.txt
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $alive) { Write-Host "::error::the Windows app did not stay up"; exit 1 }
+
       - uses: actions/upload-artifact@v4
         with:
           name: dan.vpn-desktop-${{ matrix.target }}
@@ -155,8 +180,8 @@ jobs:
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
-        if: always() && matrix.target == 'linux'
+        if: always()
         with:
-          name: dan.vpn-desktop-linux-smoke
+          name: dan.vpn-desktop-${{ matrix.target }}-smoke
           path: smoke/
           if-no-files-found: ignore
