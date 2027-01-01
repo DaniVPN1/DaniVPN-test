@@ -132,6 +132,7 @@ def lock_check():
     if not (tap(r"^(Servers|سرورها)$", 3)):
         adb("shell", "input", "tap", str(int(W * 0.40)), str(int(H * 0.92)))
         time.sleep(3)
+    tap(r"^All$", 2)
     shot("08-servers")
     texts = [t or d for t, d, *_ in raw_nodes() if (t or d)]
     log("servers texts:", texts[:120])
@@ -139,12 +140,21 @@ def lock_check():
     log("LOCK-CHECK raw-uri-on-screen:", "LEAK " + str(leaks[:3]) if leaks else "none")
     target = None
     for name in (r"^Test VLESS", r"^Test OpenVPN"):
-        target = scroll_to(name, swipes=8)
+        target = scroll_to(name, swipes=14)
         if target:
             break
     if not target:
         log("LOCK-CHECK free config not found on the Servers screen")
         return
+    # Expand the row ("Show details"): still no raw config may appear.
+    adb("shell", "input", "tap", str(int(W * 0.87)), str(target[1]))
+    time.sleep(2)
+    shot("08b-free-config-expanded")
+    ex = [t or d for t, d, *_ in raw_nodes() if (t or d)]
+    log("LOCK-CHECK expanded texts:", ex[:80])
+    exl = [t for t in ex if re.search(r"://|remote\s|<ca>|uuid|password", t, re.I)]
+    log("LOCK-CHECK expanded raw:", "LEAK " + str(exl[:3]) if exl else "none")
+    target = find(r"^" + re.escape(target[2]) + r"$") or target
     log("LOCK-CHECK long-press", target)
     adb("shell", "input", "swipe", str(target[0]), str(target[1]), str(target[0]), str(target[1]), "1200")
     time.sleep(2.5)
@@ -183,8 +193,16 @@ log("UPDATE-CHECK dialog:", "shown" if any(re.search(r"Update available|به‌�
     "| later button:", "yes" if any(re.fullmatch(r"(Later|بعداً)", t) for t in ut) else "no")
 tap(r"^(Later|بعداً)$", 3)
 shot("01b-home-sponsor-banner")
-bt = [t or d for t, d, *_ in nodes() if (t or d)]
-log("UPDATE-CHECK banner:", "shown" if any(re.search(r"\(v\d", t) for t in bt) else "NOT shown")
+seen_banner = False
+for _ in range(5):
+    bt = [t or d for t, d, *_ in nodes() if (t or d)]
+    if any(re.search(r"\(v\d", t) for t in bt):
+        seen_banner = True
+        shot("01c-banner-update-item")
+        log("UPDATE-CHECK banner item:", [t for t in bt if re.search(r"\(v\d|^(Update|آپدیت)$", t)])
+        break
+    time.sleep(2)
+log("UPDATE-CHECK banner:", "shown" if seen_banner else "NOT shown")
 log("home first texts:", [t or d for t, d, *_ in nodes() if (t or d)][:80])
 for _ in range(4):  # tour / permission / announcement dialogs (also closes sponsor banner items)
     if not tap(r"^(Skip|Skip tour|Not now|Later|Close|OK|Got it|Done|Allow|Don.t allow)$", 2):
