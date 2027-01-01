@@ -13,7 +13,7 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.TimeUnit
 
 object PrivateDirs {
-    private const val NAME = "zedsecure"
+    private const val NAME = "danvpn"
     private const val ROOM_FOR_ENGINES = 400L shl 20
     private const val PROBE_WAIT_SEC = 5L
     private val OWNER_ONLY = PosixFilePermissions.fromString("rwx------")

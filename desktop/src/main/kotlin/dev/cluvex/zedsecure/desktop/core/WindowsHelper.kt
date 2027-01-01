@@ -18,7 +18,7 @@ import kotlin.system.exitProcess
 fun main(args: Array<String>) = WindowsHelper.serve(args.toList())
 
 object WindowsHelper {
-    const val FLAG = "--zedsecure-helper"
+    const val FLAG = "--danvpn-helper"
     const val HELLO = "HELLO"
 
     fun serve(args: List<String>) {
@@ -278,7 +278,7 @@ object WindowsHelper {
             val store = KeyStore.getInstance("Windows-ROOT-LOCALMACHINE").apply { load(null, null) }
             if (store.getCertificateAlias(cert) == null) {
                 val thumb = MessageDigest.getInstance("SHA-1").digest(cert.encoded).joinToString("") { "%02x".format(it) }
-                store.setCertificateEntry("ZedSecure IKEv2 CA $thumb", cert)
+                store.setCertificateEntry("Dan.vpn IKEv2 CA $thumb", cert)
             }
             return "OK"
         }
@@ -347,6 +347,6 @@ object WindowsHelper {
     private const val OC_WAIT_MS = 90_000L
     private const val STOP_WAIT_MS = 10_000L
     private const val HEV_STOP_WAIT_MS = 1_500L
-    private const val LAN_RULE = "ZedSecure LAN sharing"
+    private const val LAN_RULE = "Dan.vpn LAN sharing"
     private const val POLL_MS = 200L
 }

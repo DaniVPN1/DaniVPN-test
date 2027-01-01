@@ -4,7 +4,7 @@ import java.io.File
 
 object EngineCgroup {
     const val MOUNT = "/sys/fs/cgroup"
-    const val NAME = "zedsecure-engines"
+    const val NAME = "danvpn-engines"
     private val SAFE = Regex("[A-Za-z0-9@._:+-]+(/[A-Za-z0-9@._:+-]+)*")
     private const val STOP_WAIT_MS = 3_000L
 

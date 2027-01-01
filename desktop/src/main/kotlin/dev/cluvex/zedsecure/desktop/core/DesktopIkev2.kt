@@ -107,7 +107,7 @@ class DesktopIkev2(
         if (STRONGSWAN_PLUGIN.none { File(it).isFile }) {
             return fail("Install NetworkManager-strongswan (network-manager-strongswan), or set this server's engine to sing-box")
         }
-        val store = File(System.getProperty("user.home"), ".local/share/zedsecure").apply { mkdirs() }
+        val store = File(System.getProperty("user.home"), ".local/share/danvpn").apply { mkdirs() }
         val ca = caFile(store, "ikev2-ca.pem", der = false)
         val secret = if (profile.effectiveAuth == Ikev2Auth.PSK) profile.plainPsk() else profile.plainPassword()
         if (secret.any { it == '\n' || it == '\r' } || secret.lastOrNull()?.isWhitespace() == true) {
@@ -173,9 +173,9 @@ class DesktopIkev2(
     private fun mac(): Result<Unit> {
         val installed = exec("scutil", "--nc", "list", timeoutSec = 10).second.contains("\"$NAME\"")
         if (!installed) {
-            val config = File(workDir.also { it.mkdirs() }, "ZedSecure-IKEv2.mobileconfig").apply { writeText(macProfile()) }
+            val config = File(workDir.also { it.mkdirs() }, "Dan.vpn-IKEv2.mobileconfig").apply { writeText(macProfile()) }
             exec("open", config.absolutePath, timeoutSec = 20)
-            return fail("Install the ZedSecure IKEv2 profile in System Settings › Privacy & Security › Profiles, then connect again")
+            return fail("Install the Dan.vpn IKEv2 profile in System Settings › Privacy & Security › Profiles, then connect again")
         }
         val started = exec("scutil", "--nc", "start", NAME, timeoutSec = 20)
         if (started.first != 0) return fail("macOS did not start IKEv2: ${started.second.trim()}")
@@ -206,7 +206,7 @@ class DesktopIkev2(
             |<key>PayloadIdentifier</key><string>$PAYLOAD_ID.ca</string>
             |<key>PayloadUUID</key><string>${UUID.randomUUID()}</string>
             |<key>PayloadVersion</key><integer>1</integer>
-            |<key>PayloadDisplayName</key><string>ZedSecure IKEv2 CA</string>
+            |<key>PayloadDisplayName</key><string>Dan.vpn IKEv2 CA</string>
             |<key>PayloadContent</key><data>$it</data>
             |</dict>""".trimMargin()
         }.orEmpty()
@@ -341,7 +341,7 @@ class DesktopIkev2(
     private fun fail(message: String): Result<Unit> = Result.failure(IllegalStateException(message))
 
     companion object {
-        const val NAME = "ZedSecure IKEv2"
+        const val NAME = "Dan.vpn IKEv2"
 
         fun availableHere(os: Os = Os.current): Boolean = when (os) {
             Os.LINUX -> onPath("nmcli") && STRONGSWAN_PLUGIN.any { File(it).isFile }

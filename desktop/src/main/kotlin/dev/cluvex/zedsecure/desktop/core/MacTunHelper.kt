@@ -171,7 +171,7 @@ internal object MacTunHelper {
         |APP_PID="${'$'}3"
         |TAB="${'$'}(printf '\t')"
         |PERSIST="${ZeptunTun.MAC_DNS_RESTORE}"
-        |RUN=${'$'}(mktemp -d /tmp/zedsecure-tun.XXXXXX) || { echo "the helper has no private directory" >"${'$'}CTRL/failed"; exit 1; }
+        |RUN=${'$'}(mktemp -d /tmp/danvpn-tun.XXXXXX) || { echo "the helper has no private directory" >"${'$'}CTRL/failed"; exit 1; }
         |BACKUP="${'$'}RUN/dns-backup"
         |if [ "${'$'}1" != - ] && { ! cp "${'$'}1" "${'$'}RUN/zeptun" || ! chmod 700 "${'$'}RUN/zeptun"; }; then
         |  echo "zeptun could not be staged" >"${'$'}CTRL/failed"

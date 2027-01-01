@@ -128,11 +128,15 @@ case "$TARGET" in
     cp "$(fetch xray "$cronet")" "$bin/libcronet.so"
     cp "$(fetch zedscan "libzedscan-linux$a.so")" "$bin/libzedscan.so"
     cp "$(fetch hev "hev-linux$a")" "$bin/hev-socks5-tunnel"
-    cp "$(fetch dns-tunnels "zeddns-linux$a")" "$bin/zeddns"
-    cp "$(fetch dns-tunnels "masterdns-linux$a")" "$bin/masterdns"
-    cp "$(fetch psiphon "psiphon-linux$a")" "$bin/psiphon"
-    tor_tree "$(fetch tor "tor-linux$a.zip")" "$bin/tor"
-    chmod +x "$bin/xray" "$bin/hev-socks5-tunnel" "$bin/zeddns" "$bin/masterdns" "$bin/psiphon"
+    chmod +x "$bin/xray" "$bin/hev-socks5-tunnel"
+    # Dan.vpn: no Psiphon, Tor or DNS tunnels (same as the Android app).
+    if [ "${DAN_LEAN:-1}" != 1 ]; then
+      cp "$(fetch dns-tunnels "zeddns-linux$a")" "$bin/zeddns"
+      cp "$(fetch dns-tunnels "masterdns-linux$a")" "$bin/masterdns"
+      cp "$(fetch psiphon "psiphon-linux$a")" "$bin/psiphon"
+      tor_tree "$(fetch tor "tor-linux$a.zip")" "$bin/tor"
+      chmod +x "$bin/zeddns" "$bin/masterdns" "$bin/psiphon"
+    fi
     if pinned aether; then
       cp "$(fetch aether "aether-linux$a")" "$bin/aether"
       chmod +x "$bin/aether"
@@ -156,11 +160,14 @@ case "$TARGET" in
     for f in zeptun.exe wintun.dll wintun-LICENSE.txt; do pick "$CACHE/zeptun-windows" "$f" "$bin/$f"; done
     unpack "$(fetch hev "$hev")" "$CACHE/hev-windows"
     for f in $hev_files; do pick "$CACHE/hev-windows" "$f" "$bin/$f"; done
-    cp "$(fetch dns-tunnels "zeddns-windows$a.exe")" "$bin/zeddns.exe"
-    cp "$(fetch dns-tunnels "masterdns-windows$a.exe")" "$bin/masterdns.exe"
-    cp "$(fetch psiphon "psiphon-windows$a.exe")" "$bin/psiphon.exe"
     unpack "$(fetch openconnect openconnect-windows.zip)" "$bin/openconnect"
-    tor_tree "$(fetch tor tor-windows.zip)" "$bin/tor"
+    # Dan.vpn: no Psiphon, Tor or DNS tunnels (same as the Android app).
+    if [ "${DAN_LEAN:-1}" != 1 ]; then
+      cp "$(fetch dns-tunnels "zeddns-windows$a.exe")" "$bin/zeddns.exe"
+      cp "$(fetch dns-tunnels "masterdns-windows$a.exe")" "$bin/masterdns.exe"
+      cp "$(fetch psiphon "psiphon-windows$a.exe")" "$bin/psiphon.exe"
+      tor_tree "$(fetch tor tor-windows.zip)" "$bin/tor"
+    fi
     if pinned aether; then
       cp "$(fetch aether "aether-windows$a.exe")" "$bin/aether.exe"
     fi

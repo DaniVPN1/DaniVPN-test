@@ -57,7 +57,7 @@ fun TrayMenuBuilder.nativeEntries(entries: List<TrayEntry>) {
 fun String.trayText(): String =
     filterNot { it.isSurrogate() || it == '\uFE0F' || it == '\u200D' }.replace(Regex("[ \\t]{2,}"), " ").trim()
 
-private const val TRAY_ID = "zedsecure"
+private const val TRAY_ID = "danvpn"
 private const val LINUX_TRAY_PX = 64
 private val WINDOWS_ICON_SIZES = listOf(16, 20, 24, 32, 40, 48, 64)
 
@@ -193,7 +193,7 @@ object LinuxDesktop {
 
     private const val NATIVE_TRAY_BRIDGE = "com.kdroid.composetray.lib.linux.LinuxNativeBridge"
 
-    const val WINDOW_CLASS = "zedsecure-ZedSecure"
+    const val WINDOW_CLASS = "danvpn-Dan.vpn"
 
     fun claimWindowClass() {
         runCatching {
@@ -228,7 +228,7 @@ object LinuxDesktop {
     fun notify(title: String, body: String) {
         thread(name = "desktop-notify", isDaemon = true) {
             exec(
-                "notify-send", "--app-name=ZedSecure", "--icon=network-vpn",
+                "notify-send", "--app-name=Dan.vpn", "--icon=network-vpn",
                 "--hint=string:desktop-entry:$WINDOW_CLASS", title, body, timeoutSec = 5,
             )
         }

@@ -22,13 +22,18 @@ val zedVersion = (project.property("danivpn.versionName") as String).substringBe
 val generateVersion = tasks.register("generateVersion") {
     val out = layout.buildDirectory.dir("generated/version")
     val version = zedVersion
+    // Dan.vpn: shares of the free-configs key (CI secrets DANI_FK1/DANI_FK2); empty locally, never in source.
+    val fk1 = providers.environmentVariable("DANI_FK1").orElse("").get()
+    val fk2 = providers.environmentVariable("DANI_FK2").orElse("").get()
     inputs.property("version", version)
+    inputs.property("fk", (fk1 + fk2).hashCode())
     outputs.dir(out)
     doLast {
         val dir = out.get().asFile.resolve("dev/cluvex/zedsecure/desktop")
         dir.mkdirs()
         dir.resolve("BuildVersion.kt").writeText(
-            "package dev.cluvex.zedsecure.desktop\n\ninternal const val BUILD_VERSION = \"$version\"\n",
+            "package dev.cluvex.zedsecure.desktop\n\ninternal const val BUILD_VERSION = \"$version\"\n" +
+                "internal const val DANI_FK1 = \"$fk1\"\ninternal const val DANI_FK2 = \"$fk2\"\n",
         )
     }
 }
@@ -89,26 +94,34 @@ compose.desktop {
             jvmArgs += listOf("--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
         }
         nativeDistributions {
-            targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Dmg)
-            modules("java.net.http", "jdk.localedata")
-            packageName = "ZedSecure"
+            targetFormats(TargetFormat.Deb, TargetFormat.Msi, TargetFormat.Exe)
+            modules("java.net.http", "jdk.localedata", "jdk.crypto.ec", "java.naming", "jdk.unsupported", "java.management")
+            packageName = "Dan.vpn"
             packageVersion = zedVersion
-            description = "ZedSecure VPN client"
-            vendor = "Cluvex Studio"
+            description = "Dan.vpn VPN client"
+            vendor = "Dan.vpn"
+            copyright = "Dan.vpn. Licensed under AGPL-3.0."
+            licenseFile.set(rootProject.file("LICENSE"))
             linux {
-                iconFile.set(project.file("icons/zedsecure.png"))
-                packageName = "zedsecure"
+                iconFile.set(project.file("icons/danvpn.png"))
+                packageName = "danvpn"
+                debMaintainer = "Dan.vpn <https://t.me/Dan_VPN2_bot>"
                 menuGroup = "Network"
+                appCategory = "net"
                 shortcut = true
             }
             windows {
-                iconFile.set(project.file("icons/zedsecure.ico"))
-                menuGroup = "ZedSecure"
+                iconFile.set(project.file("icons/danvpn.ico"))
+                menuGroup = "Dan.vpn"
                 shortcut = true
+                dirChooser = true
+                perUserInstall = false
+                // Fixed so new versions upgrade the old install in place.
+                upgradeUuid = "6f1d2b0e-7c3a-4d55-9a1e-2b8d3c4e5f60"
             }
             macOS {
-                iconFile.set(project.file("icons/zedsecure.icns"))
-                bundleID = "dev.cluvex.zedsecure"
+                iconFile.set(project.file("icons/danvpn.icns"))
+                bundleID = "vpn.dan.desktop"
                 minimumSystemVersion = "12.0"
             }
         }

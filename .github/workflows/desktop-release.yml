@@ -1,0 +1,162 @@
+name: desktop-release
+
+# Dan.vpn desktop build: Windows (.msi + .exe) and Linux (.deb + AppImage + .tar.gz).
+# Builds and uploads workflow artifacts only; nothing is published from here.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: "Launch the Linux build under Xvfb and take a screenshot"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows
+          - os: ubuntu-22.04
+            target: linux
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Read the version
+        id: v
+        run: echo "name=$(grep '^danivpn.versionName=' gradle.properties | cut -d= -f2 | tr -d '\r')" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch engines (Xray/sing-box core, hev, OpenConnect, zeptun; no Psiphon / Tor / DNS tunnels)
+        run: DAN_LEAN=1 ./tools/get-cores.sh ${{ matrix.target }}
+
+      - name: Check the engines
+        run: |
+          set -e
+          find desktop/src/main/resources/bin -type f | sort
+          if find desktop/src/main/resources/bin \( -iname 'psiphon*' -o -iname 'tor*' -o -iname 'masterdns*' -o -iname 'zeddns*' \) | grep -q .; then
+            echo "::error::Psiphon/Tor/DNS tunnel binaries must not be bundled"; exit 1
+          fi
+
+      - name: Build (Windows)
+        if: matrix.target == 'windows'
+        env:
+          DANI_FK1: ${{ secrets.DANI_FK1 }}
+          DANI_FK2: ${{ secrets.DANI_FK2 }}
+        run: |
+          [ -n "$DANI_FK1" ] && [ -n "$DANI_FK2" ] || { echo "::error::DANI_FK1/DANI_FK2 secrets (free configs key) are missing"; exit 1; }
+          ./gradlew --no-configuration-cache --stacktrace :desktop:packageMsi :desktop:packageExe
+
+      - name: Build (Linux)
+        if: matrix.target == 'linux'
+        env:
+          DANI_FK1: ${{ secrets.DANI_FK1 }}
+          DANI_FK2: ${{ secrets.DANI_FK2 }}
+        run: |
+          [ -n "$DANI_FK1" ] && [ -n "$DANI_FK2" ] || { echo "::error::DANI_FK1/DANI_FK2 secrets (free configs key) are missing"; exit 1; }
+          ./gradlew --no-configuration-cache --stacktrace :desktop:packageDeb :desktop:createDistributable
+
+      - name: Name the Windows installers
+        if: matrix.target == 'windows'
+        run: |
+          set -e
+          V='${{ steps.v.outputs.name }}'
+          mkdir -p dist
+          find desktop/build/compose/binaries -type f \( -name '*.msi' -o -name '*.exe' \) | sort
+          cp "$(find desktop/build/compose/binaries -type f -name '*.msi' | head -1)" "dist/Dan.vpn-$V-windows-x64.msi"
+          cp "$(find desktop/build/compose/binaries -type f -path '*/exe/*' -name '*.exe' | head -1)" "dist/Dan.vpn-$V-windows-x64.exe"
+          ( cd dist && sha256sum Dan.vpn-* > SHA256SUMS-windows.txt && cat SHA256SUMS-windows.txt )
+          ls -l dist
+
+      - name: Name the Linux packages (.deb, .tar.gz, AppImage)
+        if: matrix.target == 'linux'
+        run: |
+          set -e
+          V='${{ steps.v.outputs.name }}'
+          mkdir -p dist
+          cp "$(find desktop/build/compose/binaries -type f -name '*.deb' | head -1)" "dist/Dan.vpn-$V-linux-x64.deb"
+          app=$(find desktop/build/compose/binaries -maxdepth 4 -type d -path '*/app/*' -name 'Dan.vpn' | head -1)
+          [ -d "$app" ] || { echo "::error::distributable not found"; find desktop/build/compose/binaries -maxdepth 4; exit 1; }
+          echo "APP_DIR=$app" >> "$GITHUB_ENV"
+          tar -C "$(dirname "$app")" -czf "dist/Dan.vpn-$V-linux-x64.tar.gz" Dan.vpn
+          dpkg-deb -I "dist/Dan.vpn-$V-linux-x64.deb"
+          dpkg-deb -c "dist/Dan.vpn-$V-linux-x64.deb" | head -40
+
+          # AppImage from the same app directory (best effort).
+          (
+            set -e
+            ad=$(mktemp -d)/Dan.vpn.AppDir
+            mkdir -p "$ad/usr"
+            cp -a "$app/." "$ad/usr/"
+            cp desktop/icons/danvpn.png "$ad/danvpn.png"
+            printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Dan.vpn' 'Exec=Dan.vpn' 'Icon=danvpn' \
+              'Categories=Network;' 'StartupWMClass=danvpn-Dan.vpn' 'Terminal=false' > "$ad/danvpn.desktop"
+            printf '%s\n' '#!/bin/sh' 'HERE="$(dirname "$(readlink -f "$0")")"' 'exec "$HERE/usr/bin/Dan.vpn" "$@"' > "$ad/AppRun"
+            chmod +x "$ad/AppRun"
+            curl -fsSL --retry 3 -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+            chmod +x /tmp/appimagetool
+            ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run --no-appstream "$ad" "dist/Dan.vpn-$V-linux-x64.AppImage"
+          ) || echo "::warning::AppImage could not be built; .deb and .tar.gz are still there"
+          ( cd dist && sha256sum Dan.vpn-* > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt )
+          ls -l dist
+
+      - name: Smoke test (Linux, Xvfb)
+        if: matrix.target == 'linux' && (github.event_name == 'push' || inputs.smoke)
+        run: |
+          set +e
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick x11-utils >/dev/null
+          mkdir -p smoke
+          V='${{ steps.v.outputs.name }}'
+          sudo apt-get install -y -qq "./dist/Dan.vpn-$V-linux-x64.deb" > smoke/deb-install.txt 2>&1
+          echo "deb install exit: $?" | tee -a smoke/deb-install.txt
+          ls -l /opt/danvpn/bin 2>&1 | tee -a smoke/deb-install.txt
+          BIN=/opt/danvpn/bin/Dan.vpn
+          [ -x "$BIN" ] || BIN="$APP_DIR/bin/Dan.vpn"
+          Xvfb :99 -screen 0 1280x1000x24 >/dev/null 2>&1 &
+          XPID=$!
+          sleep 3
+          DISPLAY=:99 "$BIN" > smoke/app.log 2>&1 &
+          APID=$!
+          sleep 40
+          DISPLAY=:99 import -window root smoke/screen-40s.png
+          DISPLAY=:99 xwininfo -root -tree | grep -i "dan" | tee smoke/windows.txt
+          alive=no; kill -0 $APID 2>/dev/null && alive=yes
+          echo "alive after 40s: $alive" | tee smoke/result.txt
+          kill $APID 2>/dev/null; sleep 3; kill -9 $APID 2>/dev/null
+          kill $XPID 2>/dev/null
+          grep -E "free configs sync|Exception|FATAL|Error" smoke/app.log | head -40 | tee -a smoke/result.txt
+          # Smoke artefacts must never carry the key shares.
+          if [ -n "${{ secrets.DANI_FK1 }}" ] && grep -rqF "${{ secrets.DANI_FK1 }}" smoke; then echo "::error::key share leaked into smoke logs"; exit 1; fi
+          [ "$alive" = yes ] || { echo "::error::the app did not stay up under Xvfb"; tail -80 smoke/app.log; exit 1; }
+          grep -q "Dan.vpn" smoke/windows.txt || echo "::warning::no Dan.vpn window found"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dan.vpn-desktop-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.target == 'linux'
+        with:
+          name: dan.vpn-desktop-linux-smoke
+          path: smoke/
+          if-no-files-found: ignore

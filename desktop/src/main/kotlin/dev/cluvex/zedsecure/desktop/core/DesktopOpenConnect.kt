@@ -19,7 +19,7 @@ class DesktopOpenConnect(
     fun connect(): Result<Unit> {
         val binary = locate() ?: return Result.failure(IllegalStateException(missingMessage()))
         val dir = when (os) {
-            Os.LINUX -> LinuxBroker.privateDir(workDir, "zedsecure-oc-")
+            Os.LINUX -> LinuxBroker.privateDir(workDir, "danvpn-oc-")
             else -> runCatching { Files.createTempDirectory(workDir.also { it.mkdirs() }.toPath(), "oc-").toFile() }.getOrNull()
         } ?: return Result.failure(IllegalStateException("Could not create a private directory for OpenConnect"))
         state = dir
@@ -299,7 +299,7 @@ class DesktopOpenConnect(
     }.getOrNull()?.takeIf { it.isNotBlank() }
 
     companion object {
-        const val ADAPTER = "ZedSecure OpenConnect"
+        const val ADAPTER = "DanVPN OpenConnect"
         private const val LABEL = "openconnect"
         private const val SECRET = "secret"
         private const val LOG = "openconnect.log"

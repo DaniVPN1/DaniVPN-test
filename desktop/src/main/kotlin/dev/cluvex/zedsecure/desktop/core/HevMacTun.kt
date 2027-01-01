@@ -13,7 +13,7 @@ class HevMacTun(
 ) : DesktopTun {
     internal fun config(): String = buildString {
         appendLine("tunnel:")
-        appendLine("  name: zedsecure")
+        appendLine("  name: danvpn")
         appendLine("  mtu: $MTU")
         appendLine("  ipv4: ${ZeptunTun.TUN_V4}")
         appendLine("  ipv6: '${ZeptunTun.TUN_V6}'")

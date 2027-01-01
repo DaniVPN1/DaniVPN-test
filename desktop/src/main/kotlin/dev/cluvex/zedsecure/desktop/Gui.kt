@@ -124,11 +124,11 @@ fun main(args: Array<String>) {
         return
     }
     if (args.firstOrNull() == "--version") {
-        println("ZedSecure $BUILD_VERSION")
+        println("Dan.vpn $BUILD_VERSION")
         return
     }
     if (!SingleInstance.claim()) {
-        println("ZedSecure is already running; its window was brought to the front")
+        println("Dan.vpn is already running; its window was brought to the front")
         return
     }
     AppInfo.versionName = BUILD_VERSION
@@ -153,6 +153,7 @@ fun main(args: Array<String>) {
 
     val background = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
     wireDesktopServices(configRepository, desktopSettings, background)
+    runCatching { DanDesktop.wire(configRepository, desktopSettings, background) }
     DesktopVpn.repairLeftovers()
     val startHidden = desktopSettings.settings.value.startInTray || START_IN_TRAY in args
     if (desktopSettings.settings.value.autoConnectOnBoot && configRepository.activeProfile() != null) {
@@ -280,15 +281,15 @@ fun main(args: Array<String>) {
                 previous = status.state
                 val notice = when {
                     status.state == ConnectionState.Connected && was != ConnectionState.Connected ->
-                        Notification("ZedSecure", "Connected · ${status.serverName ?: "tunnel up"}", Notification.Type.Info)
+                        Notification("Dan.vpn", "Connected · ${status.serverName ?: "tunnel up"}", Notification.Type.Info)
                     status.state == ConnectionState.Error ->
                         Notification(
-                            "ZedSecure",
+                            "Dan.vpn",
                             "Could not connect" + (status.error?.takeIf { it.isNotBlank() }?.let { ": ${it.take(140)}" } ?: ""),
                             Notification.Type.Error,
                         )
                     status.state == ConnectionState.Idle && was == ConnectionState.Disconnecting ->
-                        Notification("ZedSecure", "Disconnected", Notification.Type.None)
+                        Notification("Dan.vpn", "Disconnected", Notification.Type.None)
                     else -> null
                 }
                 notice?.let {
@@ -336,7 +337,7 @@ fun main(args: Array<String>) {
                 }
             }
             val tip = buildString {
-                append("ZedSecure · ").append(statusLine)
+                append("Dan.vpn · ").append(statusLine)
                 if (connected && speeds.isNotEmpty()) append("\n").append(speeds)
             }
             val active = profiles.firstOrNull { it.id == activeId }
@@ -446,7 +447,7 @@ fun main(args: Array<String>) {
                             LogBus.append("W/Desktop there is no system tray here; the window was minimized because a connection is open")
                             if (Os.current == Os.LINUX) {
                                 val gnome = System.getenv("XDG_CURRENT_DESKTOP").orEmpty().contains("GNOME", ignoreCase = true)
-                                LinuxDesktop.notify("ZedSecure", if (gnome) "$noTrayNotice $noTrayGnomeHint" else noTrayNotice)
+                                LinuxDesktop.notify("Dan.vpn", if (gnome) "$noTrayNotice $noTrayGnomeHint" else noTrayNotice)
                             }
                         }
                     }
@@ -454,7 +455,7 @@ fun main(args: Array<String>) {
                 }
             },
             visible = windowVisible,
-            title = "ZedSecure",
+            title = "Dan.vpn",
             icon = painterResource(Res.drawable.ic_zed_mark),
             resizable = false,
             state = windowState,

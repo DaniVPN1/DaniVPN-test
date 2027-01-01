@@ -60,7 +60,7 @@ class DesktopKeyValueStore(
         spared = true
         val tmp = File(file.parentFile, file.name + ".tmp")
         FileOutputStream(tmp).use { out ->
-            props.store(out, "ZedSecure")
+            props.store(out, "Dan.vpn")
             if (durable) out.fd.sync()
         }
         try {
@@ -84,9 +84,9 @@ class DesktopKeyValueStore(
             val os = System.getProperty("os.name").lowercase()
             val home = System.getProperty("user.home")
             return when {
-                os.contains("win") -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "ZedSecure")
-                os.contains("mac") -> File("$home/Library/Application Support/ZedSecure")
-                else -> File(System.getenv("XDG_CONFIG_HOME") ?: "$home/.config", "zedsecure")
+                os.contains("win") -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "Dan.vpn")
+                os.contains("mac") -> File("$home/Library/Application Support/Dan.vpn")
+                else -> File(System.getenv("XDG_CONFIG_HOME") ?: "$home/.config", "danvpn")
             }
         }
     }

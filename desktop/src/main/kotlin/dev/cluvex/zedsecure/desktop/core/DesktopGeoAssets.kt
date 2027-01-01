@@ -61,7 +61,7 @@ object DesktopGeoAssets : GeoAssets {
         connection.connectTimeout = 15_000
         connection.readTimeout = 60_000
         connection.instanceFollowRedirects = true
-        connection.setRequestProperty("User-Agent", "ZedSecure")
+        connection.setRequestProperty("User-Agent", "Dan.vpn")
         try {
             if (connection.responseCode !in 200..299) error("HTTP ${connection.responseCode}")
             val temp = File(target.parentFile, "${target.name}.part")
@@ -82,9 +82,9 @@ object DesktopGeoAssets : GeoAssets {
     private fun dataDir(): File {
         val home = System.getProperty("user.home")
         return when (Os.current) {
-            Os.WINDOWS -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "ZedSecure")
-            Os.MACOS -> File("$home/Library/Application Support/ZedSecure")
-            else -> File(System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() } ?: "$home/.local/share", "zedsecure")
+            Os.WINDOWS -> File(System.getenv("APPDATA") ?: "$home\\AppData\\Roaming", "Dan.vpn")
+            Os.MACOS -> File("$home/Library/Application Support/Dan.vpn")
+            else -> File(System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() } ?: "$home/.local/share", "danvpn")
         }
     }
 }

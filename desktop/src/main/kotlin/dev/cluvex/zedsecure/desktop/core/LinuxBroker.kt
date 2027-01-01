@@ -14,8 +14,8 @@ class AdminAnswer(val password: CharArray, val remember: Boolean = false)
 object LinuxBroker {
     const val SAFE_PATH =
         "/run/wrappers/bin:/run/current-system/sw/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-    const val HOME_DIR = "/var/lib/zedsecure"
-    const val TUN_NAME = "zedsecure0"
+    const val HOME_DIR = "/var/lib/danvpn"
+    const val TUN_NAME = "danvpn0"
     const val HELLO = "ZEDSECURE_BROKER"
     private const val LABEL = "root"
     private const val PKEXEC_DISMISSED = 126
@@ -56,7 +56,7 @@ object LinuxBroker {
             println("[$LABEL] hev is not bundled with this build")
             return false
         }
-        val dir = privateDir(workDir, "zedsecure-root-") ?: return false
+        val dir = privateDir(workDir, "danvpn-root-") ?: return false
         staging = dir
         val stagedHev = File(dir, "hev")
         val script = File(dir, "broker.sh")
@@ -91,7 +91,7 @@ object LinuxBroker {
                 }
                 Outcome.Dismissed -> return false
                 Outcome.Refused -> {
-                    println("[$LABEL] polkit did not authorise this account; ZedSecure will ask for the sudo password itself from now on")
+                    println("[$LABEL] polkit did not authorise this account; Dan.vpn will ask for the sudo password itself from now on")
                     setPrefersSudo()
                 }
                 Outcome.Failed -> return false
@@ -345,7 +345,7 @@ object LinuxBroker {
     }.getOrDefault(false)
 
     private fun preferenceFile(): File =
-        File(System.getenv("XDG_CONFIG_HOME") ?: (System.getProperty("user.home") + "/.config"), "zedsecure/elevation")
+        File(System.getenv("XDG_CONFIG_HOME") ?: (System.getProperty("user.home") + "/.config"), "danvpn/elevation")
 
     private fun prefersSudo(): Boolean = runCatching { preferenceFile().readText().trim() == "sudo" }.getOrDefault(false)
 
@@ -365,8 +365,8 @@ object LinuxBroker {
     }
 
     private const val TUN_WAIT_SEC = 25L
-    private const val ENGINE_TABLE = "zedsecure_engines"
-    private const val DNS_TABLE = "zedsecure_dns"
+    private const val ENGINE_TABLE = "danvpn_engines"
+    private const val DNS_TABLE = "danvpn_dns"
     private const val LAN_RANGES = "10.0.0.0/8, 100.64.0.0/10, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16"
     private const val ENGINE_MARK = "0x5ed0"
     private const val ENGINE_ROUTES = 5208
@@ -409,7 +409,7 @@ object LinuxBroker {
         |MODE=${if (persistent) "persistent" else "session"}
         |HOME_DIR=$HOME_DIR
         |TUN=$TUN_NAME
-        |RUN=${'$'}(mktemp -d /run/zedsecure.XXXXXX 2>/dev/null || mktemp -d /tmp/zedsecure.XXXXXX) || { echo "ERR no private directory for the root helper"; exit 1; }
+        |RUN=${'$'}(mktemp -d /run/danvpn.XXXXXX 2>/dev/null || mktemp -d /tmp/danvpn.XXXXXX) || { echo "ERR no private directory for the root helper"; exit 1; }
         |if [ "${'$'}MODE" = persistent ]; then
         |  HEV="${'$'}HOME_DIR/hev"
         |else
@@ -453,7 +453,7 @@ object LinuxBroker {
         |stage_xray() {
         |  [ -n "${'$'}XRAY" ] && return 0
         |  [ -n "${'$'}XRAY_SRC" ] && [ -f "${'$'}XRAY_SRC" ] || return 1
-        |  XRAY_DIR=${'$'}(mktemp -d /var/tmp/zedsecure-engine.XXXXXX 2>/dev/null) || { XRAY_DIR=; return 1; }
+        |  XRAY_DIR=${'$'}(mktemp -d /var/tmp/danvpn-engine.XXXXXX 2>/dev/null) || { XRAY_DIR=; return 1; }
         |  if cp "${'$'}XRAY_SRC" "${'$'}XRAY_DIR/xray" 2>/dev/null && chmod 700 "${'$'}XRAY_DIR/xray"; then
         |    XRAY="${'$'}XRAY_DIR/xray"
         |    return 0
@@ -723,9 +723,9 @@ object LinuxBroker {
         |  sed 's/^MODE=session${'$'}/MODE=persistent/' "${'$'}0" > "${'$'}HOME_DIR/broker.new" && chmod 755 "${'$'}HOME_DIR/broker.new" && mv -f "${'$'}HOME_DIR/broker.new" "${'$'}HOME_DIR/broker" || { say "ERR could not install the helper"; return; }
         |  printf '%s ALL=(root) NOPASSWD: %s ""\n' "${'$'}user" "${'$'}HOME_DIR/broker" > "${'$'}RUN/sudoers"
         |  if ! visudo -cf "${'$'}RUN/sudoers" >/dev/null 2>&1; then rm -rf "${'$'}HOME_DIR"; say "ERR sudo rejected the rule"; return; fi
-        |  cp "${'$'}RUN/sudoers" /etc/sudoers.d/zedsecure && chown root:root /etc/sudoers.d/zedsecure && chmod 440 /etc/sudoers.d/zedsecure
+        |  cp "${'$'}RUN/sudoers" /etc/sudoers.d/danvpn && chown root:root /etc/sudoers.d/danvpn && chmod 440 /etc/sudoers.d/danvpn
         |  if ! sudo -n -l -U "${'$'}user" "${'$'}HOME_DIR/broker" >/dev/null 2>&1; then
-        |    rm -f /etc/sudoers.d/zedsecure
+        |    rm -f /etc/sudoers.d/danvpn
         |    rm -rf "${'$'}HOME_DIR"
         |    say "ERR sudo on this system does not read /etc/sudoers.d"
         |    return
@@ -733,7 +733,7 @@ object LinuxBroker {
         |  say "OK"
         |}
         |forget() {
-        |  rm -f /etc/sudoers.d/zedsecure
+        |  rm -f /etc/sudoers.d/danvpn
         |  rm -rf "${'$'}HOME_DIR"
         |  say "OK"
         |}
